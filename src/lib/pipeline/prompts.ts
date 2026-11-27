@@ -41,15 +41,19 @@ const TONES: Record<StoreSettings["tone"] & string, string> = {
   formal: "formal and respectful",
 };
 
-const DATA_TAGS = ["customer_message", "conversation_history", "history_message", "order_data", "store_policies"];
+const ZERO_WIDTH = /[­᠎​-‏‪-‮⁠-⁤﻿]/g;
 
 /**
- * Neutralizes our own delimiter tags inside untrusted text so a customer
- * cannot close the data block and continue with "instructions".
+ * Makes untrusted customer text safe to embed between our data tags: normalizes
+ * Unicode look-alikes, drops invisible characters and replaces every angle bracket,
+ * so the text cannot open or close any tag in the prompt.
  */
 export function escapeUntrusted(text: string): string {
-  const pattern = new RegExp(`<\\s*/?\\s*(${DATA_TAGS.join("|")})\\b[^>]*>`, "gi");
-  return text.replace(pattern, (match) => match.replace(/</g, "‹").replace(/>/g, "›"));
+  return text
+    .normalize("NFKC")
+    .replace(ZERO_WIDTH, "")
+    .replace(/</g, "‹")
+    .replace(/>/g, "›");
 }
 
 function dateOnly(value: Date | string | null | undefined): string {

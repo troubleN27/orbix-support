@@ -1,0 +1,172 @@
+import type { ParsedMail } from "mailparser";
+import { describe, expect, it, vi } from "vitest";
+
+import {
+  htmlToText,
+  isDeliverableAddress,
+  processUnreadEmails,
+  shouldSkip,
+  stripQuotes,
+  toInboundMessage,
+  type MailboxClient,
+} from "@/lib/channels/email";
+
+const SUPPORT = "support@orbix-shop.ru";
+
+function mail(overrides: Partial<ParsedMail> & { headerValues?: Record<string, unknown> } = {}) {
+  const { headerValues = {}, ...rest } = overrides;
+  return {
+    headers: new Map(Object.entries(headerValues)),
+    from: { value: [{ address: "Irina@Gmail.com", name: "Ирина" }], html: "", text: "" },
+    messageId: "<m1@gmail.com>",
+    inReplyTo: undefined,
+    references: undefined,
+    subject: "Где мой заказ?",
+    text: "Здравствуйте! Заказ OB-104582 не пришёл.",
+    html: false,
+    attachments: [],
+    ...rest,
+  } as unknown as ParsedMail;
+}
+
+describe("stripQuotes", () => {
+  it("cuts a Gmail-style English quote", () => {
+    const text = "Thanks, any news?\n\nOn Mon, 24 Nov 2026 at 10:00, Orbix Support <s@x.ru> wrote:\n> Hello";
+    expect(stripQuotes(text)).toBe("Thanks, any news?");
+  });
+
+  it("cuts a Russian quote and a Russian webmail reply header", () => {
+    expect(stripQuotes("Спасибо!\n\n24.11.2026, 10:00, Orbix пишет:\n> Добрый день")).toBe("Спасибо!");
+    expect(
+      stripQuotes("Есть новости?\n\nПонедельник, 24 ноября 2026, 10:15 +03:00 от Orbix <support@orbix-shop.ru>:\nТекст"),
+    ).toBe("Есть новости?");
+  });
+
+  it("cuts Outlook-style original message blocks and > quotes", () => {
+    expect(stripQuotes("Ok\n-----Original Message-----\nFrom: a@b.c")).toBe("Ok");
+    expect(stripQuotes("Ответ\n> цитата\n> ещё")).toBe("Ответ");
+  });
+
+  it("keeps the whole text when there is no quote or only a quote", () => {
+    expect(stripQuotes("Первая строка\nВторая строка")).toBe("Первая строка\nВторая строка");
+    expect(stripQuotes("> only quoted")).toBe("> only quoted");
+  });
+});
+
+describe("htmlToText", () => {
+  it("turns simple HTML into readable text", () => {
+    expect(htmlToText("<p>Hello&nbsp;there</p><style>p{}</style><br>Line &amp; more")).toBe(
+      "Hello there\n\nLine & more",
+    );
+  });
+});
+
+describe("shouldSkip", () => {
+  it("accepts a normal customer email", () => {
+    expect(shouldSkip(mail(), SUPPORT)).toBeNull();
+    expect(shouldSkip(mail({ headerValues: { "auto-submitted": "no" } }), SUPPORT)).toBeNull();
+  });
+
+  it("skips auto-replies, mailing lists and the mailbox itself", () => {
+    expect(shouldSkip(mail({ headerValues: { "auto-submitted": "auto-replied" } }), SUPPORT)).toBe("auto-reply");
+    expect(shouldSkip(mail({ headerValues: { "x-autoreply": "yes" } }), SUPPORT)).toBe("auto-reply");
+    expect(shouldSkip(mail({ headerValues: { precedence: "bulk" } }), SUPPORT)).toBe("auto-reply");
+    expect(shouldSkip(mail({ headerValues: { "list-unsubscribe": { url: "x" } } }), SUPPORT)).toBe("mailing-list");
+    const own = mail({ from: { value: [{ address: "Support@Orbix-Shop.ru", name: "" }], html: "", text: "" } });
+    expect(shouldSkip(own, SUPPORT)).toBe("own-address");
+  });
+});
+
+describe("toInboundMessage", () => {
+  it("maps headers, sender and attachments", () => {
+    const message = toInboundMessage(
+      mail({
+        inReplyTo: "<out-1@orbix-shop.ru>",
+        references: ["<m0@gmail.com>", "<out-1@orbix-shop.ru>"],
+        attachments: [{ related: false }, { related: true }] as ParsedMail["attachments"],
+      }),
+      "1:42",
+    );
+    expect(message).toMatchObject({
+      channel: "email",
+      externalId: "<m1@gmail.com>",
+      customer: { name: "Ирина", email: "irina@gmail.com" },
+      emailHeaders: { messageId: "<m1@gmail.com>", inReplyTo: "<out-1@orbix-shop.ru>", references: "<m0@gmail.com> <out-1@orbix-shop.ru>" },
+      hasAttachments: true,
+    });
+  });
+
+  it("falls back to the IMAP id and to HTML text", () => {
+    const message = toInboundMessage(mail({ messageId: undefined, text: "", html: "<p>Привет</p>" }), "7:9");
+    expect(message.externalId).toBe("7:9");
+    expect(message.body).toBe("Привет");
+    expect(message.hasAttachments).toBe(false);
+  });
+});
+
+describe("isDeliverableAddress", () => {
+  it("rejects reserved example and test domains", () => {
+    expect(isDeliverableAddress("irina@gmail.com")).toBe(true);
+    expect(isDeliverableAddress("a@example.com")).toBe(false);
+    expect(isDeliverableAddress("a@shop.test")).toBe(false);
+    expect(isDeliverableAddress(null)).toBe(false);
+  });
+});
+
+describe("processUnreadEmails", () => {
+  function fakeClient(uids: number[]) {
+    const release = vi.fn();
+    const client = {
+      connect: vi.fn(async () => {}),
+      getMailboxLock: vi.fn(async () => ({ path: "INBOX", release })),
+      search: vi.fn(async () => uids),
+      fetchOne: vi.fn(async (uid: string) => ({
+        source: Buffer.from(
+          `Message-ID: <u${uid}@gmail.com>\r\nFrom: Ирина <irina@gmail.com>\r\nSubject: Вопрос\r\n\r\nТекст письма ${uid}\r\n`,
+        ),
+      })),
+      messageFlagsAdd: vi.fn(async () => true),
+      logout: vi.fn(async () => {}),
+      mailbox: { uidValidity: BigInt(5) },
+    };
+    return { client: client as unknown as MailboxClient, raw: client, release };
+  }
+
+  it("does nothing else when there are no unread emails", async () => {
+    vi.stubEnv("SUPPORT_EMAIL", SUPPORT);
+    vi.stubEnv("EMAIL_APP_PASSWORD", "x");
+    const { client, raw, release } = fakeClient([]);
+    const processMessage = vi.fn();
+    const summary = await processUnreadEmails(processMessage, { client });
+    expect(summary).toEqual({ found: 0, processed: 0, skipped: 0, failed: 0 });
+    expect(processMessage).not.toHaveBeenCalled();
+    expect(raw.fetchOne).not.toHaveBeenCalled();
+    expect(release).toHaveBeenCalled();
+    expect(raw.logout).toHaveBeenCalled();
+  });
+
+  it("marks an email as read only after it was saved", async () => {
+    vi.stubEnv("SUPPORT_EMAIL", SUPPORT);
+    vi.stubEnv("EMAIL_APP_PASSWORD", "x");
+    const { client, raw } = fakeClient([1, 2]);
+    const processMessage = vi
+      .fn()
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new Error("db down"));
+    const summary = await processUnreadEmails(processMessage, { client });
+    expect(summary).toMatchObject({ found: 2, processed: 1, failed: 1 });
+    expect(raw.messageFlagsAdd).toHaveBeenCalledTimes(1);
+    expect(raw.messageFlagsAdd).toHaveBeenCalledWith("1", ["\\Seen"], { uid: true });
+    expect(processMessage.mock.calls[0][0]).toMatchObject({ externalId: "<u1@gmail.com>", body: "Текст письма 1" });
+  });
+
+  it("processes at most 20 emails per run", async () => {
+    vi.stubEnv("SUPPORT_EMAIL", SUPPORT);
+    vi.stubEnv("EMAIL_APP_PASSWORD", "x");
+    const { client } = fakeClient(Array.from({ length: 25 }, (_, i) => i + 1));
+    const processMessage = vi.fn(async () => {});
+    const summary = await processUnreadEmails(processMessage, { client });
+    expect(summary.found).toBe(25);
+    expect(processMessage).toHaveBeenCalledTimes(20);
+  });
+});

@@ -1,0 +1,246 @@
+import { randomUUID } from "node:crypto";
+
+import { ImapFlow } from "imapflow";
+import { simpleParser, type ParsedMail } from "mailparser";
+import nodemailer, { type Mail } from "nodemailer";
+
+import type { InboundMessage } from "@/lib/pipeline/types";
+
+// ---------------------------------------------------------------------------
+// Configuration
+// ---------------------------------------------------------------------------
+
+function mailConfig() {
+  const user = process.env.SUPPORT_EMAIL;
+  const pass = process.env.EMAIL_APP_PASSWORD;
+  if (!user || !pass) throw new Error("SUPPORT_EMAIL and EMAIL_APP_PASSWORD must be set");
+  return {
+    user,
+    pass,
+    imapHost: process.env.IMAP_HOST || "imap.gmail.com",
+    imapPort: Number(process.env.IMAP_PORT) || 993,
+    smtpHost: process.env.SMTP_HOST || "smtp.gmail.com",
+    smtpPort: Number(process.env.SMTP_PORT) || 465,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Sending (SMTP)
+// ---------------------------------------------------------------------------
+
+/** Domains reserved by RFC 2606 / RFC 6761 that never receive mail. */
+const RESERVED_DOMAIN = /(^|\.)(example\.(com|net|org)|test|example|invalid|localhost)$/i;
+
+export function isDeliverableAddress(email: string | null | undefined): email is string {
+  const domain = email?.split("@")[1];
+  return Boolean(domain && !RESERVED_DOMAIN.test(domain));
+}
+
+export class UndeliverableAddressError extends Error {
+  constructor(address: string | null | undefined) {
+    super(`Email address cannot receive mail: ${address ?? "(empty)"}`);
+    this.name = "UndeliverableAddressError";
+  }
+}
+
+let transporter: Mail | null = null;
+
+function getTransporter() {
+  if (!transporter) {
+    const config = mailConfig();
+    transporter = nodemailer.createTransport({
+      host: config.smtpHost,
+      port: config.smtpPort,
+      secure: config.smtpPort === 465,
+      auth: { user: config.user, pass: config.pass },
+    });
+  }
+  return transporter;
+}
+
+export type OutgoingEmail = {
+  to: string;
+  subject: string;
+  text: string;
+  inReplyTo?: string | null;
+  references?: string[];
+};
+
+/** Sends a plain-text email from the support mailbox and returns its Message-ID. */
+export async function sendEmail(email: OutgoingEmail): Promise<{ messageId: string }> {
+  if (!isDeliverableAddress(email.to)) throw new UndeliverableAddressError(email.to);
+  const { user } = mailConfig();
+  const domain = user.split("@")[1];
+  const messageId = `<${randomUUID()}@${domain}>`;
+  await getTransporter().sendMail({
+    from: { name: process.env.SUPPORT_EMAIL_NAME || "Orbix Support", address: user },
+    to: email.to,
+    subject: email.subject,
+    text: email.text,
+    messageId,
+    inReplyTo: email.inReplyTo ?? undefined,
+    references: email.references?.length ? email.references : undefined,
+  });
+  return { messageId };
+}
+
+// ---------------------------------------------------------------------------
+// Parsing inbound mail (pure functions)
+// ---------------------------------------------------------------------------
+
+const QUOTE_MARKERS: RegExp[] = [
+  /^>/,
+  /^On\s.+\swrote:\s*$/i,
+  /^\s*wrote:\s*$/i,
+  /\s(пишет|написал|написала|написал\(а\)):\s*$/i,
+  /^-{2,}\s*(original message|forwarded message|исходное сообщение|пересылаемое сообщение)/i,
+  /^-{5,}\s*$/,
+  /^(from|от|от кого):\s.*@/i,
+  // Russian webmail reply header: "Понедельник, 24 ноября 2026, 10:15 +03:00 от Ирина <irina@example.com>:"
+  /\sот\s.*<[^<>\s]+@[^<>\s]+>:?\s*$/i,
+];
+
+/** Cuts the quoted previous conversation and keeps only the new text of a reply. */
+export function stripQuotes(text: string): string {
+  const lines = text.replace(/\r\n/g, "\n").split("\n");
+  const cut = lines.findIndex((line, index) => index > 0 && QUOTE_MARKERS.some((m) => m.test(line.trim())));
+  const kept = (cut === -1 ? lines : lines.slice(0, cut)).join("\n").trim();
+  return kept || text.trim();
+}
+
+/** Rough text from HTML for messages without a plain-text part. */
+export function htmlToText(html: string): string {
+  return html
+    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, "")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(p|div|li|tr|h\d)>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+type MailView = Pick<
+  ParsedMail,
+  "headers" | "from" | "messageId" | "inReplyTo" | "references" | "subject" | "text" | "html" | "attachments"
+>;
+
+export type SkipReason = "auto-reply" | "mailing-list" | "own-address" | "no-sender";
+
+/** Messages that must not become customer requests (SPEC 4.5). */
+export function shouldSkip(mail: MailView, supportEmail: string): SkipReason | null {
+  const header = (name: string) => mail.headers.get(name);
+  const sender = mail.from?.value[0]?.address?.toLowerCase();
+  if (!sender) return "no-sender";
+  if (sender === supportEmail.toLowerCase()) return "own-address";
+
+  const autoSubmitted = String(header("auto-submitted") ?? "").trim().toLowerCase();
+  const precedence = String(header("precedence") ?? "").trim().toLowerCase();
+  if (
+    (autoSubmitted && autoSubmitted !== "no") ||
+    header("x-autoreply") !== undefined ||
+    header("x-autorespond") !== undefined ||
+    ["auto_reply", "bulk", "junk"].includes(precedence)
+  ) {
+    return "auto-reply";
+  }
+  if (header("list-unsubscribe") !== undefined || header("list-id") !== undefined) return "mailing-list";
+  return null;
+}
+
+/** Converts a parsed email into the pipeline's common message shape. */
+export function toInboundMessage(mail: MailView, fallbackId: string): InboundMessage {
+  const sender = mail.from?.value[0];
+  const text = mail.text?.trim() || (typeof mail.html === "string" ? htmlToText(mail.html) : "");
+  const references = Array.isArray(mail.references) ? mail.references.join(" ") : mail.references;
+  // Inline images referenced from the HTML body (logos, signatures) are not attachments.
+  const attachments = (mail.attachments ?? []).filter((a) => !a.related);
+
+  return {
+    channel: "email",
+    externalId: mail.messageId || fallbackId,
+    customer: { name: sender?.name || null, email: sender?.address?.toLowerCase() ?? null },
+    subject: mail.subject?.trim() || null,
+    body: stripQuotes(text),
+    emailHeaders: {
+      messageId: mail.messageId ?? null,
+      inReplyTo: mail.inReplyTo ?? null,
+      references: references ?? null,
+    },
+    hasAttachments: attachments.length > 0,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Reading the mailbox (IMAP)
+// ---------------------------------------------------------------------------
+
+export type MailboxClient = Pick<
+  ImapFlow,
+  "connect" | "getMailboxLock" | "search" | "fetchOne" | "messageFlagsAdd" | "logout"
+> & { mailbox: ImapFlow["mailbox"] };
+
+export function createImapClient(): MailboxClient {
+  const config = mailConfig();
+  return new ImapFlow({
+    host: config.imapHost,
+    port: config.imapPort,
+    secure: true,
+    auth: { user: config.user, pass: config.pass },
+    logger: false,
+  });
+}
+
+export type FetchSummary = { found: number; processed: number; skipped: number; failed: number };
+
+/**
+ * Processes up to `limit` unread messages from INBOX. A message is marked as read only
+ * after `processMessage` succeeds (or when it is skipped), so failures are retried next run.
+ * When the mailbox has no unread mail, `processMessage` — and therefore the database — is never touched.
+ */
+export async function processUnreadEmails(
+  processMessage: (message: InboundMessage) => Promise<void>,
+  { limit = 20, client = createImapClient() }: { limit?: number; client?: MailboxClient } = {},
+): Promise<FetchSummary> {
+  const supportEmail = mailConfig().user;
+  const summary: FetchSummary = { found: 0, processed: 0, skipped: 0, failed: 0 };
+
+  await client.connect();
+  const lock = await client.getMailboxLock("INBOX");
+  try {
+    const uids = (await client.search({ seen: false }, { uid: true })) || [];
+    summary.found = uids.length;
+    const uidValidity = client.mailbox ? String(client.mailbox.uidValidity) : "0";
+
+    for (const uid of uids.slice(0, limit)) {
+      const message = await client.fetchOne(String(uid), { source: true }, { uid: true });
+      if (!message || !message.source) continue;
+      const markSeen = () => client.messageFlagsAdd(String(uid), ["\\Seen"], { uid: true });
+
+      try {
+        const mail = await simpleParser(message.source);
+        if (shouldSkip(mail, supportEmail)) {
+          await markSeen();
+          summary.skipped++;
+          continue;
+        }
+        await processMessage(toInboundMessage(mail, `${uidValidity}:${uid}`));
+        await markSeen();
+        summary.processed++;
+      } catch (error) {
+        summary.failed++;
+        const reason = error instanceof Error ? error.message : String(error);
+        console.error(`Failed to process email uid ${uid}: ${reason}`);
+      }
+    }
+  } finally {
+    lock.release();
+    await client.logout();
+  }
+  return summary;
+}

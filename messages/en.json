@@ -3,7 +3,10 @@
     "brand": "Orbix",
     "productName": "Orbix Support",
     "language": "Language",
-    "languages": { "ru": "Русский", "en": "English" }
+    "languages": {
+      "ru": "Русский",
+      "en": "English"
+    }
   },
   "login": {
     "metaTitle": "Sign in to the support panel",
@@ -58,7 +61,129 @@
   },
   "support": {
     "metaTitle": "Orbix Support",
+    "metaDescription": "Ask about an order, delivery, returns or a device — the Orbix team will reply by email.",
+    "nav": {
+      "language": "Language"
+    },
     "title": "Orbix Support",
-    "description": "We answer questions about orders, delivery, returns and devices."
+    "description": "We answer questions about orders, delivery, returns and devices. We usually reply within a few hours.",
+    "faq": {
+      "title": "Frequently asked questions",
+      "items": {
+        "delivery": {
+          "q": "How fast is delivery?",
+          "a": "We ship within 1–2 business days after payment. Standard delivery takes 3–7 business days, express 1–3. You get a tracking number by email as soon as the order ships."
+        },
+        "payment": {
+          "q": "How can I pay?",
+          "a": "With Visa, Mastercard and American Express cards, Apple Pay, Google Pay or PayPal. We never ask for card details by email or in messengers."
+        },
+        "returns": {
+          "q": "Can I return an item?",
+          "a": "Yes, within 14 days of receipt if the item is in its original condition and packaging and the device has not been activated. Send us the order number and we'll email a free return label."
+        },
+        "warranty": {
+          "q": "What warranty do devices have?",
+          "a": "12 months for devices and 6 months for accessories. If a device is faulty, write to us with the order number and a description of the problem."
+        }
+      }
+    },
+    "form": {
+      "title": "Contact support",
+      "description": "We'll reply to the email you enter.",
+      "name": "Name",
+      "email": "Email",
+      "orderNumber": "Order number",
+      "orderNumberHint": "Optional, for example OB-104582",
+      "topic": "Topic",
+      "topicPlaceholder": "Choose a topic",
+      "topics": {
+        "order": "Order & delivery",
+        "return": "Returns & exchanges",
+        "product": "Product question",
+        "payment": "Payment",
+        "other": "Other"
+      },
+      "message": "Message",
+      "messagePlaceholder": "Describe your question — the more detail, the faster we can help",
+      "consent": "I agree to the processing of my personal data to answer this request",
+      "honeypot": "Leave this field empty",
+      "submit": "Send request",
+      "submitting": "Sending…",
+      "errors": {
+        "name": "Enter your name",
+        "email": "Enter a valid email",
+        "orderNumber": "Order number format is OB-123456",
+        "topic": "Choose a topic",
+        "messageShort": "Please write at least a couple of sentences",
+        "messageLong": "The message is too long — up to 5000 characters",
+        "consent": "Consent to data processing is required",
+        "rateLimited": "Too many requests from your address. Please try again in an hour.",
+        "generic": "Couldn't send your request. Check your connection and try again."
+      }
+    },
+    "success": {
+      "title": "Request #{number} received",
+      "titleNoNumber": "Request received",
+      "text": "We'll reply to {email}. To add anything, simply reply to our email.",
+      "another": "Send another request"
+    }
+  },
+  "email": {
+    "webSubject": "Request #{number}: {topic}",
+    "defaultTopic": "Your request"
+  },
+  "labels": {
+    "category": {
+      "order_status": "Order status & delivery",
+      "return_exchange": "Returns & exchanges",
+      "product_question": "Product question",
+      "payment": "Payment",
+      "complaint": "Complaint",
+      "review": "Review",
+      "partnership": "Partnership",
+      "other": "Other"
+    },
+    "urgency": {
+      "low": "Low",
+      "normal": "Normal",
+      "high": "High",
+      "critical": "Critical"
+    },
+    "sentiment": {
+      "positive": "Positive",
+      "neutral": "Neutral",
+      "negative": "Negative"
+    },
+    "channel": {
+      "web": "Website",
+      "email": "Email",
+      "telegram": "Telegram"
+    },
+    "threadStatus": {
+      "new": "New",
+      "in_progress": "In progress",
+      "waiting": "Waiting for customer",
+      "resolved": "Resolved",
+      "spam": "Spam"
+    },
+    "orderStatus": {
+      "processing": "processing",
+      "shipped": "shipped",
+      "in_transit": "in transit",
+      "delivered": "delivered",
+      "cancelled": "cancelled",
+      "returned": "returned"
+    }
+  },
+  "notify": {
+    "orderWithStatus": "Order {number} — {status}",
+    "orderUnknown": "Order {number} — not found in the system",
+    "open": "Open request #{number}",
+    "noSummary": "No summary yet: the analysis did not complete."
+  },
+  "bot": {
+    "welcome": "Hello! This is Orbix store support.\nPlease choose your language:",
+    "languageSet": "Great, we'll continue in English. Send your question in one message — an order number (for example, OB-104582) helps us answer faster."
   }
 }

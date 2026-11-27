@@ -6,6 +6,9 @@ import { after } from "next/server";
 import { db } from "@/db";
 import { analyses, customers, messages, threads } from "@/db/schema";
 
+import { sendAutoAck } from "@/lib/auto-ack";
+import { notifyManager } from "@/lib/notify";
+
 import { analyzeMessage } from "./analyze";
 import { normalizeOrderNumber } from "./orders";
 import { resolveThread, type ThreadLookups, type ThreadRef } from "./threading";
@@ -179,7 +182,7 @@ export async function ingest(
       db.insert(analyses).values({ messageId, threadId, status: "pending" }),
     ]);
 
-    runInBackground(() => processInbound(messageId));
+    runInBackground(() => processInbound(messageId, { isNewThread: !thread }));
 
     return {
       duplicate: false,
@@ -194,14 +197,47 @@ export async function ingest(
   }
 }
 
-/** Background part of the pipeline for one inbound message. */
-export async function processInbound(messageId: string): Promise<void> {
+function logFailure(step: string, messageId: string, error: unknown) {
+  // Log only the message: full error objects can contain the prompt with customer data.
+  const reason = error instanceof Error ? error.message : String(error);
+  console.error(`${step} failed for message ${messageId}: ${reason}`);
+}
+
+/**
+ * Background part of the pipeline for one inbound message:
+ * analysis → auto-acknowledgement (new threads) → manager notification.
+ * Each step is independent, so a failure in one never loses the request or blocks the others.
+ */
+export async function processInbound(
+  messageId: string,
+  { isNewThread }: { isNewThread: boolean },
+): Promise<void> {
+  const [before] = await db
+    .select({ threadId: threads.id, urgency: threads.urgency })
+    .from(messages)
+    .innerJoin(threads, eq(messages.threadId, threads.id))
+    .where(eq(messages.id, messageId))
+    .limit(1);
+  if (!before) return;
+
   try {
     await analyzeMessage(messageId);
   } catch (error) {
-    // The failure is stored on the analysis row; the manager can retry from the panel.
-    // Log only the message: the full error object contains the prompt with customer data.
-    const reason = error instanceof Error ? error.message : String(error);
-    console.error(`Analysis failed for message ${messageId}: ${reason}`);
+    // Stored on the analysis row; the manager can retry from the panel.
+    logFailure("Analysis", messageId, error);
+  }
+
+  if (isNewThread) {
+    try {
+      await sendAutoAck(before.threadId);
+    } catch (error) {
+      logFailure("Auto-acknowledgement", messageId, error);
+    }
+  }
+
+  try {
+    await notifyManager(messageId, { isNewThread, previousUrgency: before.urgency });
+  } catch (error) {
+    logFailure("Manager notification", messageId, error);
   }
 }

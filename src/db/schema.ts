@@ -320,3 +320,18 @@ export const verification = pgTable(
   },
   (t) => [index("verification_identifier_idx").on(t.identifier)],
 );
+
+// ---------------------------------------------------------------------------
+// Rate limit for the website form (SPEC 4.3): one row per accepted request.
+// `key` is a salted hash of the client IP; the IP itself is never stored.
+// ---------------------------------------------------------------------------
+
+export const inboundRateLimits = pgTable(
+  "inbound_rate_limits",
+  {
+    id: serial("id").primaryKey(),
+    key: text("key").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("inbound_rate_limits_key_created_idx").on(t.key, t.createdAt)],
+);
