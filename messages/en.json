@@ -1,0 +1,64 @@
+{
+  "common": {
+    "brand": "Orbix",
+    "productName": "Orbix Support",
+    "language": "Language",
+    "languages": { "ru": "Русский", "en": "English" }
+  },
+  "login": {
+    "metaTitle": "Sign in to the support panel",
+    "title": "Sign in to the support panel",
+    "description": "Sign in to handle Orbix customer requests.",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "errors": {
+      "invalidEmail": "Enter a valid email",
+      "passwordLength": "Password must be 8 to 128 characters",
+      "invalidCredentials": "Incorrect email or password",
+      "unknown": "Couldn't sign in. Check your connection and try again"
+    }
+  },
+  "panel": {
+    "nav": {
+      "section": "Workspace",
+      "inbox": "Inbox",
+      "customers": "Customers",
+      "analytics": "Analytics",
+      "settings": "Settings"
+    },
+    "account": "Account",
+    "signOut": "Sign out",
+    "toggleSidebar": "Show or hide menu",
+    "localeSaved": "Panel language saved",
+    "localeError": "Couldn't save the language"
+  },
+  "pages": {
+    "inbox": {
+      "title": "Inbox",
+      "description": "Requests from the website, email and Telegram in one list.",
+      "empty": "No new requests yet. They will appear here as soon as customers contact support."
+    },
+    "customers": {
+      "title": "Customers",
+      "description": "Customers who contacted support, and their orders.",
+      "empty": "Customers will appear after the first requests."
+    },
+    "analytics": {
+      "title": "Analytics",
+      "description": "Request volume, topics, customer sentiment and response speed.",
+      "empty": "No analytics data yet — it is built from incoming requests."
+    },
+    "settings": {
+      "title": "Settings",
+      "description": "Store policies, reply tone, notifications and Google Sheets.",
+      "empty": "Store settings will appear in this section."
+    }
+  },
+  "support": {
+    "metaTitle": "Orbix Support",
+    "title": "Orbix Support",
+    "description": "We answer questions about orders, delivery, returns and devices."
+  }
+}

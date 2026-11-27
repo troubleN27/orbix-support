@@ -1,0 +1,46 @@
+@AGENTS.md
+
+# Orbix Support
+
+AI-обработка обращений клиентов интернет-магазина электроники «Orbix»: сайт, email и Telegram → единый список, AI-анализ и черновик ответа, панель менеджера.
+
+## Документы
+- Требования: [docs/PRD.md](docs/PRD.md)
+- Техническая спецификация: [docs/SPEC.md](docs/SPEC.md)
+
+## Правило работы
+- **Работать строго по этапам раздела 13 SPEC**, по одному. План — только для текущего этапа. Следующий этап — только по команде.
+- После этапа: `npm run build`, `npm run lint`, `npm test` → сверка с «Готово, когда» → коммит `stage N: …` → отчёт.
+- Не добавлять функции вне SPEC и ничего из раздела 11 PRD. Новые библиотеки — только из раздела 1 SPEC или по согласованию.
+- Секреты — только в `.env.local` (в `.gitignore`), никогда в код, коммиты или чат.
+- Тексты сайта, бота, панели, кода и README — как для действующего магазина (раздел 10 PRD «Тексты»).
+
+## Стек
+Next.js 16 (App Router, TS) · Tailwind 4 + shadcn/ui (Radix) · next-intl · Neon + Drizzle ORM (`drizzle-orm/neon-http`) · Better Auth · Vitest.
+
+## Команды
+| Команда | Что делает |
+|---|---|
+| `npm run dev` | dev-сервер на http://localhost:3000 |
+| `npm run build` / `npm run lint` / `npm test` | сборка, ESLint, Vitest |
+| `npm run db:generate` | новая миграция из `src/db/schema.ts` → `db/migrations/` |
+| `npm run db:migrate` | применить миграции к базе из `DATABASE_URL` |
+| `npm run seed` | настройки магазина и 60 заказов (идемпотентно) |
+| `npm run create-admin -- --email … --password … [--name …] [--locale ru\|en]` | создать пользователя панели |
+
+## Структура
+- `src/app/[locale]/support` — страница поддержки (`/ru/support`, `/en/support`).
+- `src/app/admin/login`, `src/app/admin/(panel)/*` — вход и панель (`/admin/...`, без префикса языка).
+- `src/app/api/auth/[...all]` — Better Auth.
+- `src/proxy.ts` — замена `middleware.ts` в Next 16: i18n-роутинг для `/ru|/en` и оптимистичная проверка cookie сессии для `/admin`. Полная проверка сессии — в `src/app/admin/(panel)/layout.tsx`.
+- `src/db/schema.ts` — все таблицы (раздел 3 SPEC + Better Auth), `src/db/index.ts` — клиент Drizzle.
+- `src/i18n/` — локали; язык панели: `user.locale` → cookie `panel_locale` → `Accept-Language` → `ru`.
+- `src/lib/auth.ts` (`getSession()` кэшируется на запрос), `src/lib/auth-client.ts`, `src/lib/validations/`.
+- `messages/ru.json`, `messages/en.json` — все тексты интерфейса.
+- `scripts/` — seed, create-admin (запуск через `tsx`, env из `.env.local`).
+- `tests/` — Vitest.
+
+## Заметки
+- `cacheComponents` в `next.config.ts` выключен намеренно: панель целиком зависит от сессии и языка пользователя.
+- Публичная регистрация отключена (`disableSignUp`); `create-admin` пишет пользователя напрямую с тем же хешированием пароля, что и Better Auth.
+- npm 12 блокирует install-скрипты пакетов (esbuild, swc и др.) — сборка и тесты работают без них.

@@ -1,0 +1,33 @@
+import { hasLocale } from "next-intl";
+import { getRequestConfig } from "next-intl/server";
+import { cookies, headers } from "next/headers";
+
+import { getSession } from "@/lib/auth";
+
+import { PANEL_LOCALE_COOKIE, resolvePanelLocale } from "./config";
+import { routing } from "./routing";
+
+export default getRequestConfig(async ({ requestLocale }) => {
+  const requested = await requestLocale;
+  const locale = hasLocale(routing.locales, requested)
+    ? requested
+    : await getPanelLocale();
+
+  return {
+    locale,
+    messages: (await import(`../../messages/${locale}.json`)).default,
+  };
+});
+
+async function getPanelLocale() {
+  const [session, cookieStore, headerList] = await Promise.all([
+    getSession().catch(() => null),
+    cookies(),
+    headers(),
+  ]);
+  return resolvePanelLocale({
+    userLocale: session?.user.locale,
+    cookieLocale: cookieStore.get(PANEL_LOCALE_COOKIE)?.value,
+    acceptLanguage: headerList.get("accept-language"),
+  });
+}

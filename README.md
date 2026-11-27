@@ -1,36 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Orbix Support
 
-## Getting Started
+Система обработки обращений клиентов интернет-магазина электроники и гаджетов **Orbix**.
 
-First, run the development server:
+Обращения с сайта, почты и Telegram попадают в единый список. AI определяет тему, срочность и настроение клиента, находит данные заказа и готовит черновик ответа на языке клиента. Менеджер проверяет черновик и отправляет ответ в тот же канал, откуда пришло обращение. Срочные обращения приходят менеджеру в Telegram, все обращения дублируются в Google Таблицу, а владелец видит аналитику.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Стек
+
+| Задача | Решение |
+|---|---|
+| Фреймворк | Next.js 16 (App Router, TypeScript) |
+| Интерфейс | Tailwind CSS 4, shadcn/ui, lucide-react |
+| Языки | next-intl (RU / EN) |
+| База данных | Neon PostgreSQL, Drizzle ORM и drizzle-kit |
+| Вход в панель | Better Auth (email и пароль) |
+| AI | Gemini API через Vercel AI SDK |
+| Тесты | Vitest |
+| Хостинг | Vercel |
+
+## Быстрый старт
+
+Нужны Node.js 22+ и база PostgreSQL в Neon.
+
+```powershell
+npm install
+Copy-Item .env.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Заполните в `.env.local` как минимум:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `DATABASE_URL` — pooled-строка подключения Neon (Dashboard → Connect → Connection pooling);
+- `BETTER_AUTH_SECRET` — случайная строка от 32 символов;
+- `BETTER_AUTH_URL` и `NEXT_PUBLIC_SITE_URL` — `http://localhost:3000` для локального запуска.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Подготовьте базу и создайте пользователя панели:
 
-## Learn More
+```powershell
+npm run db:migrate
+npm run seed
+npm run create-admin -- --email manager@your-store.com --password "надёжный-пароль" --name "Имя менеджера"
+```
 
-To learn more about Next.js, take a look at the following resources:
+Запустите проект:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```powershell
+npm run dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Страница поддержки: http://localhost:3000/ru/support и http://localhost:3000/en/support
+- Панель менеджера: http://localhost:3000/admin
 
-## Deploy on Vercel
+## Команды
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Команда | Назначение |
+|---|---|
+| `npm run dev` | Запуск в режиме разработки |
+| `npm run build` | Сборка |
+| `npm run lint` | Проверка ESLint |
+| `npm test` | Тесты Vitest |
+| `npm run db:generate` | Создать миграцию по изменениям схемы `src/db/schema.ts` |
+| `npm run db:migrate` | Применить миграции |
+| `npm run seed` | Настройки магазина и заказы (повторный запуск обновляет данные, а не дублирует) |
+| `npm run create-admin -- --email … --password …` | Создать пользователя панели или сменить ему пароль |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Панель управления
+
+- Вход по email и паролю. Регистрации нет — пользователи создаются командой `create-admin`.
+- Язык панели (RU / EN) переключается в боковом меню и на странице входа и сохраняется в профиле пользователя.
+- Разделы: Входящие, Клиенты, Аналитика, Настройки.
+
+## Переменные окружения
+
+Полный список — в [.env.example](.env.example). Все ключи и пароли хранятся только в переменных окружения; файл `.env.local` не попадает в репозиторий.
+
+## Подключение каналов, Google Таблицы и деплой
+
+Инструкции по подключению почты, Telegram-бота, Google Таблицы, расписания проверки почты и деплою на Vercel дополняются по мере подключения соответствующих модулей.
