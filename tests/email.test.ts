@@ -2,6 +2,7 @@ import type { ParsedMail } from "mailparser";
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  cleanText,
   htmlToText,
   isDeliverableAddress,
   processUnreadEmails,
@@ -104,6 +105,26 @@ describe("toInboundMessage", () => {
   });
 });
 
+describe("cleanText", () => {
+  it("removes NUL and control characters but keeps tabs and line breaks", () => {
+    expect(cleanText("Hi\u0000 there\u0007\r\nnext\tline")).toBe("Hi there\nnext\tline");
+  });
+
+  it("is applied to every stored field", () => {
+    const message = toInboundMessage(
+      mail({
+        subject: "Тема\u0000",
+        text: "Текст\u0000 письма",
+        from: { value: [{ address: "a@gmail.com", name: "Имя\u0001" }], html: "", text: "" },
+      }),
+      "1:1",
+    );
+    expect(message.subject).toBe("Тема");
+    expect(message.body).toBe("Текст письма");
+    expect(message.customer.name).toBe("Имя");
+  });
+});
+
 describe("isDeliverableAddress", () => {
   it("rejects reserved example and test domains", () => {
     expect(isDeliverableAddress("irina@gmail.com")).toBe(true);
@@ -158,6 +179,31 @@ describe("processUnreadEmails", () => {
     expect(raw.messageFlagsAdd).toHaveBeenCalledTimes(1);
     expect(raw.messageFlagsAdd).toHaveBeenCalledWith("1", ["\\Seen"], { uid: true });
     expect(processMessage.mock.calls[0][0]).toMatchObject({ externalId: "<u1@gmail.com>", body: "Текст письма 1" });
+  });
+
+  it("does not let failing emails block newer ones", async () => {
+    vi.stubEnv("SUPPORT_EMAIL", SUPPORT);
+    vi.stubEnv("EMAIL_APP_PASSWORD", "x");
+    const { client } = fakeClient(Array.from({ length: 30 }, (_, i) => i + 1));
+    let call = 0;
+    const processMessage = vi.fn(async () => {
+      call++;
+      if (call <= 5) throw new Error("broken email");
+    });
+    const summary = await processUnreadEmails(processMessage, { client });
+    expect(summary).toMatchObject({ failed: 5, processed: 20 });
+  });
+
+  it("stops after twice the limit of attempts when everything fails", async () => {
+    vi.stubEnv("SUPPORT_EMAIL", SUPPORT);
+    vi.stubEnv("EMAIL_APP_PASSWORD", "x");
+    const { client } = fakeClient(Array.from({ length: 60 }, (_, i) => i + 1));
+    const processMessage = vi.fn(async () => {
+      throw new Error("db down");
+    });
+    const summary = await processUnreadEmails(processMessage, { client });
+    expect(processMessage).toHaveBeenCalledTimes(40);
+    expect(summary.failed).toBe(40);
   });
 
   it("processes at most 20 emails per run", async () => {

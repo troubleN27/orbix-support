@@ -153,6 +153,20 @@ export function shouldSkip(mail: MailView, supportEmail: string): SkipReason | n
   return null;
 }
 
+/**
+ * Removes NUL and other control characters (keeping tabs and line breaks).
+ * Postgres rejects NUL in text, so such a message would otherwise fail on every run.
+ */
+export function cleanText(value: string): string {
+  return (
+    value
+      .replace(/\r\n?/g, "\n")
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+  );
+}
+
+const cleanOptional = (value: string | null | undefined) => (value ? cleanText(value).trim() || null : null);
+
 /** Converts a parsed email into the pipeline's common message shape. */
 export function toInboundMessage(mail: MailView, fallbackId: string): InboundMessage {
   const sender = mail.from?.value[0];
@@ -163,14 +177,17 @@ export function toInboundMessage(mail: MailView, fallbackId: string): InboundMes
 
   return {
     channel: "email",
-    externalId: mail.messageId || fallbackId,
-    customer: { name: sender?.name || null, email: sender?.address?.toLowerCase() ?? null },
-    subject: mail.subject?.trim() || null,
-    body: stripQuotes(text),
+    externalId: cleanOptional(mail.messageId) ?? fallbackId,
+    customer: {
+      name: cleanOptional(sender?.name),
+      email: cleanOptional(sender?.address)?.toLowerCase() ?? null,
+    },
+    subject: cleanOptional(mail.subject),
+    body: stripQuotes(cleanText(text)),
     emailHeaders: {
-      messageId: mail.messageId ?? null,
-      inReplyTo: mail.inReplyTo ?? null,
-      references: references ?? null,
+      messageId: cleanOptional(mail.messageId),
+      inReplyTo: cleanOptional(mail.inReplyTo),
+      references: cleanOptional(references),
     },
     hasAttachments: attachments.length > 0,
   };
@@ -201,6 +218,8 @@ export type FetchSummary = { found: number; processed: number; skipped: number; 
 /**
  * Processes up to `limit` unread messages from INBOX. A message is marked as read only
  * after `processMessage` succeeds (or when it is skipped), so failures are retried next run.
+ * Failed messages do not use up the `limit`: the run keeps going (up to `limit * 2` attempts),
+ * so a few broken emails can never block newer ones.
  * When the mailbox has no unread mail, `processMessage` — and therefore the database — is never touched.
  */
 export async function processUnreadEmails(
@@ -217,7 +236,10 @@ export async function processUnreadEmails(
     summary.found = uids.length;
     const uidValidity = client.mailbox ? String(client.mailbox.uidValidity) : "0";
 
-    for (const uid of uids.slice(0, limit)) {
+    let attempts = 0;
+    for (const uid of uids) {
+      if (summary.processed + summary.skipped >= limit || attempts >= limit * 2) break;
+      attempts++;
       const message = await client.fetchOne(String(uid), { source: true }, { uid: true });
       if (!message || !message.source) continue;
       const markSeen = () => client.messageFlagsAdd(String(uid), ["\\Seen"], { uid: true });
