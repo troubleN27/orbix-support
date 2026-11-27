@@ -166,7 +166,122 @@
       "not_found": "Request not found.",
       "send_failed": "Couldn't send the reply. Check the channel connection and try again.",
       "undeliverable": "This address can't receive email.",
-      "ai_failed": "AI is unavailable right now. Try again in a minute."
+      "ai_failed": "AI is unavailable right now. Try again in a minute.",
+      "sheets_failed": "Couldn't update Google Sheets. Check the spreadsheet settings."
+    },
+    "sheetErrors": {
+      "title": "Couldn't update Google Sheets",
+      "no_credentials": "The Google service account key is not set (GOOGLE_SERVICE_ACCOUNT_EMAIL and GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY).",
+      "no_access": "No access to the spreadsheet. Share it with the service account email as an editor.",
+      "not_found": "Spreadsheet not found. Check the link in the settings.",
+      "invalid_id": "The spreadsheet link is invalid.",
+      "failed": "Google Sheets didn't respond. Try again.",
+      "retry": "Retry",
+      "retrying": "Retrying…",
+      "synced": "Spreadsheet row updated",
+      "quota": "Google Sheets request limit reached. Try again in a minute."
+    },
+    "settings": {
+      "sections": {
+        "store": "Store",
+        "storeHint": "Name and signatures in replies to customers.",
+        "policies": "Store policies for AI",
+        "policiesHint": "AI uses only these policies and order data. Write them in one language — AI applies them to replies in any language.",
+        "replies": "Replies",
+        "repliesHint": "Draft tone and the automatic acknowledgement.",
+        "notifications": "Manager notifications in Telegram",
+        "notificationsHint": "Which requests are sent to the manager right away.",
+        "sheets": "Google Sheets",
+        "sheetsHint": "Each request is a row in the spreadsheet; the row updates when the request changes."
+      },
+      "fields": {
+        "storeName": "Store name",
+        "signatureRu": "Signature (Russian)",
+        "signatureEn": "Signature (English)",
+        "policyDelivery": "Delivery",
+        "policyPayment": "Payment",
+        "policyReturns": "Returns and exchanges",
+        "policyWarranty": "Warranty",
+        "tone": "Reply tone",
+        "tones": {
+          "friendly": "Friendly",
+          "neutral": "Neutral",
+          "formal": "Formal"
+        },
+        "responseTimeHours": "Promised response time, hours",
+        "autoAckEnabled": "Send an automatic acknowledgement",
+        "autoAckRu": "Acknowledgement text (Russian)",
+        "autoAckEn": "Acknowledgement text (English)",
+        "autoAckHint": "{number} — request number, {hours} — response time.",
+        "notifyMinUrgency": "Send requests",
+        "notifyLevels": {
+          "low": "All",
+          "normal": "Normal urgency and above",
+          "high": "High and critical",
+          "critical": "Critical only"
+        },
+        "notifyNegativeReviews": "Notify about negative reviews",
+        "notifyLanguage": "Notification language",
+        "sheetsEnabled": "Sync with Google Sheets",
+        "sheetsSpreadsheetId": "Spreadsheet link",
+        "sheetsSpreadsheetHint": "Share the spreadsheet with {email} as an editor.",
+        "sheetsNoAccount": "The Google service account is not configured — see README.",
+        "sheetsLanguage": "Spreadsheet language"
+      },
+      "errors": {
+        "required": "This field is required",
+        "tooLong": "The text is too long",
+        "hours": "From 1 to 168 hours",
+        "placeholders": "The text must contain {number}",
+        "spreadsheet": "Paste a Google Sheets link or its ID"
+      },
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Settings saved",
+      "unsaved": "You have unsaved changes",
+      "check": "Check",
+      "checking": "Checking…",
+      "checkOk": "Spreadsheet is available, sheet “{title}” is ready",
+      "syncAll": "Export all requests",
+      "syncingAll": "Exporting…",
+      "syncAllDone": "Exported: {synced}, errors: {failed}",
+      "syncErrors": "{count, plural, one {# request is not synced} other {# requests are not synced}}"
+    },
+    "analytics": {
+      "periods": {
+        "7": "7 days",
+        "30": "30 days",
+        "90": "90 days"
+      },
+      "period": "Period",
+      "kpi": {
+        "total": "Requests",
+        "totalHint": "{spam, plural, =0 {no spam} other {plus # spam}}",
+        "negative": "Negative",
+        "firstResponse": "First response time",
+        "firstResponseHint": "average, {count, plural, one {# reply} other {# replies}}",
+        "noResponses": "no replies yet",
+        "resolved": "Resolved",
+        "aiQuality": "AI drafts sent unchanged",
+        "aiQualityHint": "{used} of {total} replies sent",
+        "noReplies": "no replies yet"
+      },
+      "charts": {
+        "volume": "Requests per day",
+        "volumeHint": "By channel",
+        "topics": "Request topics",
+        "sentiment": "Share of negative requests",
+        "sentimentHint": "Per day",
+        "complaints": "Top complaint topics",
+        "complaintsHint": "Products customers complain about most",
+        "noProduct": "No product mentioned",
+        "count": "Requests",
+        "negativeShare": "Negative"
+      },
+      "empty": "No requests in the selected period.",
+      "emptyComplaints": "No complaints in the period.",
+      "hours": "{value} h",
+      "minutes": "{value} min"
     }
   },
   "pages": {
@@ -317,5 +432,23 @@
   "bot": {
     "welcome": "Hello! This is Orbix store support.\nPlease choose your language:",
     "languageSet": "Great, we'll continue in English. Send your question in one message — an order number (for example, OB-104582) helps us answer faster."
+  },
+  "sheets": {
+    "title": "Requests",
+    "headers": {
+      "number": "Number",
+      "date": "Date",
+      "channel": "Channel",
+      "customer": "Customer",
+      "contact": "Contact",
+      "category": "Topic",
+      "urgency": "Urgency",
+      "sentiment": "Sentiment",
+      "order": "Order",
+      "summary": "Summary",
+      "status": "Status",
+      "firstResponse": "First response",
+      "link": "Link"
+    }
   }
 }

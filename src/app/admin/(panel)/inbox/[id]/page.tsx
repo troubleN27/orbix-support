@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 import { MarkOpened } from "./mark-opened";
 import { ReplyEditor } from "./reply-editor";
-import { RetryAnalysisButton, ThreadControls } from "./thread-controls";
+import { RetryAnalysisButton, SheetSyncError, ThreadControls } from "./thread-controls";
 
 type Props = PageProps<"/admin/inbox/[id]">;
 
@@ -116,6 +116,7 @@ export default async function ThreadPage({ params }: Props) {
 
         {/* Side panel */}
         <aside className="flex min-w-0 flex-col gap-5">
+          {thread.sheetSyncError ? <SheetSyncError threadId={thread.id} code={thread.sheetSyncError} /> : null}
           <ThreadControls
             threadId={thread.id}
             status={thread.status}

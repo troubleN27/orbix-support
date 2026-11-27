@@ -8,6 +8,7 @@ import { analyses, customers, messages, threads } from "@/db/schema";
 
 import { sendAutoAck } from "@/lib/auto-ack";
 import { notifyManager } from "@/lib/notify";
+import { syncThread } from "@/lib/sheets";
 
 import { analyzeMessage } from "./analyze";
 import { normalizeOrderNumber } from "./orders";
@@ -205,7 +206,7 @@ function logFailure(step: string, messageId: string, error: unknown) {
 
 /**
  * Background part of the pipeline for one inbound message:
- * analysis → auto-acknowledgement (new threads) → manager notification.
+ * analysis → auto-acknowledgement (new threads) → manager notification → Google Sheets.
  * Each step is independent, so a failure in one never loses the request or blocks the others.
  */
 export async function processInbound(
@@ -240,4 +241,7 @@ export async function processInbound(
   } catch (error) {
     logFailure("Manager notification", messageId, error);
   }
+
+  // Never throws: failures are stored on the thread and shown in the panel.
+  await syncThread(before.threadId);
 }

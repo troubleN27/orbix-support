@@ -23,6 +23,7 @@ vi.mock("@/lib/pipeline/rewrite", async (importOriginal) => ({
   generateDraft: (...args: unknown[]) => generateDraft(...args),
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/server", () => ({ after: vi.fn() }));
 
 const THREAD = "5b0c0f4e-8a52-4a4b-9d3a-1f0a5e2c7b11";
 

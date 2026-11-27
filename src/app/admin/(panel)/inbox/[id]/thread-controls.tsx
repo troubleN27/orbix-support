@@ -1,6 +1,6 @@
 "use client";
 
-import { RefreshCw } from "lucide-react";
+import { RefreshCw, Sheet } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { toast } from "sonner";
@@ -16,7 +16,7 @@ import {
 import { CATEGORIES, THREAD_STATUSES, URGENCIES } from "@/lib/panel/constants";
 import { cn } from "@/lib/utils";
 
-import { retryAnalysis, updateThread, type ActionResult } from "../actions";
+import { retryAnalysis, retrySheetSync, updateThread, type ActionResult } from "../actions";
 
 function useActionToast() {
   const tErrors = useTranslations("panel.errors");
@@ -103,5 +103,32 @@ export function RetryAnalysisButton({
       <RefreshCw aria-hidden className={cn(pending && "animate-spin")} />
       {pending ? t("retrying") : t("retry")}
     </Button>
+  );
+}
+
+/** Shown when the request could not be written to Google Sheets (SPEC 8). */
+export function SheetSyncError({ threadId, code }: { threadId: string; code: string }) {
+  const t = useTranslations("panel.sheetErrors");
+  const report = useActionToast();
+  const [pending, startTransition] = useTransition();
+  const known = ["no_credentials", "no_access", "not_found", "invalid_id", "quota", "failed"].includes(code);
+  return (
+    <section role="alert" className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      <p className="flex items-center gap-1.5 font-medium">
+        <Sheet aria-hidden className="size-4" />
+        {t("title")}
+      </p>
+      <p className="mt-1">{t(known ? (code as "failed") : "failed")}</p>
+      <Button
+        size="sm"
+        variant="outline"
+        className="mt-2 bg-white"
+        disabled={pending}
+        onClick={() => startTransition(async () => report(await retrySheetSync({ threadId }), t("synced")))}
+      >
+        <RefreshCw aria-hidden className={cn(pending && "animate-spin")} />
+        {pending ? t("retrying") : t("retry")}
+      </Button>
+    </section>
   );
 }
