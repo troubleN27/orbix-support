@@ -38,9 +38,13 @@ Next.js 16 (App Router, TS) · Tailwind 4 + shadcn/ui (Radix) · next-intl · Ne
 - `src/i18n/` — локали; язык панели: `user.locale` → cookie `panel_locale` → `Accept-Language` → `ru`.
 - `src/lib/auth.ts` (`getSession()` кэшируется на запрос), `src/lib/auth-client.ts`, `src/lib/validations/`.
 - `messages/ru.json`, `messages/en.json` — все тексты интерфейса.
-- `src/lib/pipeline/` — приём сообщений (`ingest.ts`), привязка к обращениям (`threading.ts`), заказы (`orders.ts`), AI-анализ (`analyze.ts`: `runAnalysis` без записи в БД, `analyzeMessage` с записью), промпт (`prompts.ts`).
+- `src/lib/pipeline/` — приём сообщений (`ingest.ts`: `ingest()` + фоновый `processInbound()` — анализ → автоподтверждение → уведомление → таблица), привязка к обращениям (`threading.ts`), заказы (`orders.ts`), AI-анализ (`analyze.ts`: `runAnalysis` без записи в БД, `analyzeMessage` с записью), промпты (`prompts.ts`), переписывание черновика (`rewrite.ts`).
+- `src/lib/channels/` — Gmail IMAP/SMTP (`email.ts`), Telegram Bot API (`telegram.ts`), отправка ответа в исходный канал (`send-reply.ts`).
+- `src/lib/auto-ack.ts`, `src/lib/notify.ts`, `src/lib/sheets.ts` — автоподтверждение, уведомления менеджеру, Google Таблица.
+- `src/lib/panel/` — запросы панели: входящие, карточка, клиенты, счётчики, аналитика.
+- `src/app/api/inbound/web|telegram`, `src/app/api/cron/email` — приём обращений; Server Actions — в `actions.ts` рядом со страницами панели (все начинаются с `requireUser()`).
 - `evals/` — тестовые обращения и подсчёт метрик.
-- `scripts/` — seed, create-admin (запуск через `tsx`, env из `.env.local`).
+- `scripts/` — seed, create-admin, eval, simulate, telegram-set-webhook (запуск через `tsx`, env из `.env.local`).
 - `tests/` — Vitest.
 
 ## Заметки
@@ -50,3 +54,6 @@ Next.js 16 (App Router, TS) · Tailwind 4 + shadcn/ui (Radix) · next-intl · Ne
 - Почта поддержки — Gmail (IMAP/SMTP с паролем приложения), не Mail.ru.
 - **Отложено:** живая проверка почты Этапа 3 (письмо → обращение, автоподтверждение, ответ клиента в ту же цепочку, повторный запуск без дублей) — ждём пароль приложения для отдельного ящика Gmail. Код и тесты готовы.
 - Локальная проверка Telegram: `cloudflared tunnel --url http://localhost:3000` → `npm run telegram:set-webhook -- --url …`; после проверки — `--delete`.
+- Даты в панели и таблице — в часовом поясе магазина `STORE_TIME_ZONE` (`src/i18n/config.ts`, Europe/Moscow); «сейчас» для относительного времени передаётся с сервера, чтобы не было расхождений при гидратации.
+- Названия языков: `common.languages` — самоназвания (переключатель, кнопки бота), `labels.language` — на языке интерфейса (подписи в панели).
+- Google Sheets: значения пишутся как RAW (без формул), строка ищется по номеру обращения в колонке A; массовая выгрузка читает лист один раз на пачку (лимит 60 чтений/мин).

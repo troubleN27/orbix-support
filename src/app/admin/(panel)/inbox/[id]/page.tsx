@@ -241,7 +241,7 @@ async function OrderCard({ details }: { details: ThreadDetails }) {
 
 async function CustomerCard({ details }: { details: ThreadDetails }) {
   const t = await getTranslations("panel.thread.customerCard");
-  const tCommon = await getTranslations("common.languages");
+  const tCommon = await getTranslations("labels.language");
   const { customer } = details;
   return (
     <Card title={t("title")}>

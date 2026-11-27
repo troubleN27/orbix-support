@@ -27,7 +27,7 @@ export default async function CustomerPage({ params }: Props) {
   const [t, tLabels, tLang, format] = await Promise.all([
     getTranslations("panel.customers.card"),
     getTranslations("labels"),
-    getTranslations("common.languages"),
+    getTranslations("labels.language"),
     getFormatter(),
   ]);
   const date = (value: Date | string) => format.dateTime(new Date(value), { dateStyle: "medium" });

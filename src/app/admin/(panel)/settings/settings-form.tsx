@@ -37,7 +37,7 @@ export function SettingsForm({
   const t = useTranslations("panel.settings");
   const tSheetErrors = useTranslations("panel.sheetErrors");
   const tErrors = useTranslations("panel.errors");
-  const tLanguages = useTranslations("common.languages");
+  const tLanguages = useTranslations("labels.language");
   const [saving, startSaving] = useTransition();
   const [checking, startChecking] = useTransition();
   const [syncing, setSyncing] = useState(false);

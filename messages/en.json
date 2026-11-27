@@ -6,7 +6,21 @@
     "languages": {
       "ru": "Русский",
       "en": "English"
-    }
+    },
+    "errorPage": {
+      "title": "Couldn't load the page",
+      "description": "The service seems to be temporarily unavailable. Try again — if the error repeats, refresh the page in a minute.",
+      "retry": "Try again",
+      "supportTitle": "The support page is temporarily unavailable",
+      "supportDescription": "Please try again in a minute. If it's urgent, message us on Telegram."
+    },
+    "notFound": {
+      "title": "Page not found",
+      "description": "The link may be outdated or the address may contain a typo.",
+      "toPanel": "Go to inbox",
+      "toSupport": "Go to the support page"
+    },
+    "loading": "Loading…"
   },
   "login": {
     "metaTitle": "Sign in to the support panel",
@@ -421,6 +435,10 @@
       "delivered": "delivered",
       "cancelled": "cancelled",
       "returned": "returned"
+    },
+    "language": {
+      "ru": "Russian",
+      "en": "English"
     }
   },
   "notify": {

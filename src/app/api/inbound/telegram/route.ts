@@ -38,12 +38,13 @@ async function handleUpdate(update: ParsedUpdate) {
   switch (update.kind) {
     case "start": {
       const t = getTranslator(update.sender.languageCode ?? "ru");
+      // Each language is named in itself, so both buttons are readable for everyone.
       await reply(update.chatId, t("bot.welcome"), {
         inline_keyboard: [
-          [
-            { text: "Русский", callback_data: `${LANGUAGE_CALLBACK_PREFIX}ru` },
-            { text: "English", callback_data: `${LANGUAGE_CALLBACK_PREFIX}en` },
-          ],
+          (["ru", "en"] as const).map((code) => ({
+            text: getTranslator(code)(`common.languages.${code}`),
+            callback_data: `${LANGUAGE_CALLBACK_PREFIX}${code}`,
+          })),
         ],
       });
       return;

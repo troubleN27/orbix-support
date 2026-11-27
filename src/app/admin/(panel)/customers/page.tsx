@@ -38,7 +38,7 @@ export default async function CustomersPage({ searchParams }: PageProps<"/admin/
   const [t, tPage, tLang, format] = await Promise.all([
     getTranslations("panel.customers"),
     getTranslations("pages.customers"),
-    getTranslations("common.languages"),
+    getTranslations("labels.language"),
     getFormatter(),
   ]);
   const { rows, total } = await getCustomers(q || undefined, page, PAGE_SIZE);

@@ -9,6 +9,9 @@ import { serviceAccountEmail } from "@/lib/sheets";
 
 import { SettingsForm } from "./settings-form";
 
+// Exporting requests to Google Sheets waits out API limits; give the actions time.
+export const maxDuration = 60;
+
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("pages.settings");
   return { title: t("title") };
