@@ -27,6 +27,7 @@ Next.js 16 (App Router, TS) · Tailwind 4 + shadcn/ui (Radix) · next-intl · Ne
 | `npm run db:migrate` | применить миграции к базе из `DATABASE_URL` |
 | `npm run seed` | настройки магазина и 60 заказов (идемпотентно) |
 | `npm run create-admin -- --email … --password … [--name …] [--locale ru\|en]` | создать пользователя панели |
+| `npm run eval -- [--delay ms] [--only id,…]` | прогон AI-анализа по `evals/messages.json`, пороги: тема ≥ 85%, спам ≥ 95% |
 
 ## Структура
 - `src/app/[locale]/support` — страница поддержки (`/ru/support`, `/en/support`).
@@ -37,6 +38,8 @@ Next.js 16 (App Router, TS) · Tailwind 4 + shadcn/ui (Radix) · next-intl · Ne
 - `src/i18n/` — локали; язык панели: `user.locale` → cookie `panel_locale` → `Accept-Language` → `ru`.
 - `src/lib/auth.ts` (`getSession()` кэшируется на запрос), `src/lib/auth-client.ts`, `src/lib/validations/`.
 - `messages/ru.json`, `messages/en.json` — все тексты интерфейса.
+- `src/lib/pipeline/` — приём сообщений (`ingest.ts`), привязка к обращениям (`threading.ts`), заказы (`orders.ts`), AI-анализ (`analyze.ts`: `runAnalysis` без записи в БД, `analyzeMessage` с записью), промпт (`prompts.ts`).
+- `evals/` — тестовые обращения и подсчёт метрик.
 - `scripts/` — seed, create-admin (запуск через `tsx`, env из `.env.local`).
 - `tests/` — Vitest.
 
