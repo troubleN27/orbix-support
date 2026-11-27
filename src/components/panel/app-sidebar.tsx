@@ -16,6 +16,7 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
@@ -30,7 +31,13 @@ const navItems = [
   { href: "/admin/settings", key: "settings", icon: Settings },
 ] as const;
 
-export function AppSidebar({ user }: { user: { name: string; email: string } }) {
+export function AppSidebar({
+  user,
+  counters,
+}: {
+  user: { name: string; email: string };
+  counters: { newCount: number; urgentCount: number };
+}) {
   const t = useTranslations("panel");
   const pathname = usePathname();
   const router = useRouter();
@@ -68,6 +75,28 @@ export function AppSidebar({ user }: { user: { name: string; email: string } }) 
                       <span>{t(`nav.${key}`)}</span>
                     </Link>
                   </SidebarMenuButton>
+                  {key === "inbox" && (counters.newCount > 0 || counters.urgentCount > 0) ? (
+                    <SidebarMenuBadge className="gap-1">
+                      {counters.newCount > 0 ? (
+                        <span
+                          title={t("counters.new")}
+                          aria-label={`${t("counters.new")}: ${counters.newCount}`}
+                          className="rounded bg-primary px-1.5 text-primary-foreground"
+                        >
+                          {counters.newCount}
+                        </span>
+                      ) : null}
+                      {counters.urgentCount > 0 ? (
+                        <span
+                          title={t("counters.urgent")}
+                          aria-label={`${t("counters.urgent")}: ${counters.urgentCount}`}
+                          className="rounded bg-red-600 px-1.5 text-white"
+                        >
+                          {counters.urgentCount}
+                        </span>
+                      ) : null}
+                    </SidebarMenuBadge>
+                  ) : null}
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>

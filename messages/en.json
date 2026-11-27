@@ -35,7 +35,139 @@
     "signOut": "Sign out",
     "toggleSidebar": "Show or hide menu",
     "localeSaved": "Panel language saved",
-    "localeError": "Couldn't save the language"
+    "localeError": "Couldn't save the language",
+    "counters": {
+      "new": "New",
+      "urgent": "Urgent"
+    },
+    "inbox": {
+      "filters": {
+        "search": "Search: text, name, email, order number or #request",
+        "searchButton": "Search",
+        "channel": "Channel",
+        "category": "Topic",
+        "urgency": "Urgency",
+        "sentiment": "Sentiment",
+        "status": "Status",
+        "all": "All",
+        "reset": "Reset"
+      },
+      "columns": {
+        "customer": "Customer",
+        "topic": "Topic",
+        "summary": "Summary",
+        "urgency": "Urgency",
+        "sentiment": "Sentiment",
+        "status": "Status",
+        "updated": "Last message"
+      },
+      "total": "{count, plural, one {# request} other {# requests}}",
+      "pageOf": "Page {page} of {pages}",
+      "prev": "Previous",
+      "next": "Next",
+      "empty": "No requests yet. They will appear here as soon as customers contact support.",
+      "emptyFiltered": "No requests match the selected filters.",
+      "noCustomerName": "No name",
+      "analysisPending": "Analysis in progress…",
+      "analysisFailed": "Analysis failed",
+      "newBadge": "New",
+      "attachment": "Has an attachment",
+      "loadError": "Couldn't load requests. Refresh the page."
+    },
+    "thread": {
+      "back": "All requests",
+      "title": "Request #{number}",
+      "conversation": "Conversation",
+      "customer": "Customer",
+      "support": "Support",
+      "autoAck": "Auto-acknowledgement",
+      "attachmentNote": "The customer attached files — they are not stored; ask for a description if needed.",
+      "analysis": {
+        "title": "AI analysis",
+        "category": "Topic",
+        "urgency": "Urgency",
+        "sentiment": "Sentiment",
+        "summary": "Summary",
+        "manual": "changed manually",
+        "pending": "Analysis in progress. Refresh the page in a few seconds.",
+        "failed": "AI couldn't process the message.",
+        "none": "No analysis yet.",
+        "retry": "Retry analysis",
+        "retrying": "Analysing…",
+        "rating": "Rating: {rating} of 5",
+        "spam": "Marked as spam"
+      },
+      "order": {
+        "title": "Order {number}",
+        "notFound": "Order {number} was not found in the system.",
+        "unverified": "The customer's contacts don't match this order, so the draft doesn't disclose its details. Verify the owner before replying.",
+        "status": "Status",
+        "items": "Items",
+        "total": "Total",
+        "carrier": "Carrier",
+        "tracking": "Tracking number",
+        "estimated": "Estimated delivery",
+        "delivered": "Delivered",
+        "placed": "Placed"
+      },
+      "customerCard": {
+        "title": "Customer",
+        "email": "Email",
+        "telegram": "Telegram",
+        "language": "Language",
+        "open": "Customer profile"
+      },
+      "manage": {
+        "title": "Request",
+        "status": "Status",
+        "category": "Topic",
+        "urgency": "Urgency",
+        "saved": "Changes saved"
+      },
+      "reply": {
+        "title": "Reply to customer",
+        "channelHint": "The reply goes to the request's channel: {channel}",
+        "placeholder": "Write a reply to the customer",
+        "draftNote": "Draft prepared by AI — review it before sending.",
+        "send": "Send",
+        "sending": "Sending…",
+        "sent": "Reply sent",
+        "regenerate": "Regenerate",
+        "shorter": "Shorter",
+        "formal": "More formal",
+        "warmer": "Warmer",
+        "rewriting": "AI is rewriting…",
+        "confirmEmpty": "Enter the reply text"
+      }
+    },
+    "customers": {
+      "search": "Search by name, email or Telegram",
+      "columns": {
+        "name": "Customer",
+        "contacts": "Contacts",
+        "language": "Language",
+        "threads": "Requests",
+        "last": "Last request"
+      },
+      "empty": "Customers will appear after the first requests.",
+      "emptyFiltered": "No one found.",
+      "card": {
+        "back": "All customers",
+        "threads": "Requests",
+        "orders": "Orders",
+        "noThreads": "No requests.",
+        "noOrders": "No orders found.",
+        "notOwner": "order under another email"
+      }
+    },
+    "errors": {
+      "unauthorized": "Your session has expired. Sign in again.",
+      "invalid": "Check the entered data.",
+      "not_found": "Request not found.",
+      "send_failed": "Couldn't send the reply. Check the channel connection and try again.",
+      "undeliverable": "This address can't receive email.",
+      "ai_failed": "AI is unavailable right now. Try again in a minute."
+    }
   },
   "pages": {
     "inbox": {

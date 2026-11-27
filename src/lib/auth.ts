@@ -45,3 +45,9 @@ export type Session = typeof auth.$Infer.Session;
 export const getSession = cache(async () =>
   auth.api.getSession({ headers: await headers() }),
 );
+
+/** The signed-in panel user, or null. Every Server Action starts with this check. */
+export async function requireUser() {
+  const session = await getSession();
+  return session?.user ?? null;
+}

@@ -4,7 +4,7 @@ import { cookies, headers } from "next/headers";
 
 import { getSession } from "@/lib/auth";
 
-import { PANEL_LOCALE_COOKIE, resolvePanelLocale } from "./config";
+import { PANEL_LOCALE_COOKIE, resolvePanelLocale, STORE_TIME_ZONE } from "./config";
 import { routing } from "./routing";
 
 export default getRequestConfig(async ({ requestLocale }) => {
@@ -16,6 +16,10 @@ export default getRequestConfig(async ({ requestLocale }) => {
   return {
     locale,
     messages: (await import(`../../messages/${locale}.json`)).default,
+    // One time zone and one "now" for server and browser, so dates render identically
+    // during hydration. The store works on Moscow time.
+    timeZone: STORE_TIME_ZONE,
+    now: new Date(),
   };
 });
 

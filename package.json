@@ -22,6 +22,7 @@
     "@ai-sdk/google": "^4.0.128",
     "@hookform/resolvers": "^7.0.9",
     "@neondatabase/serverless": "^1.2.2",
+    "@tanstack/react-table": "^9.3.1",
     "ai": "^7.0.183",
     "better-auth": "^1.7.28",
     "class-variance-authority": "^0.7.1",

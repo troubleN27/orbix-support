@@ -2,6 +2,9 @@ export const locales = ["ru", "en"] as const;
 export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = "ru";
 
+/** Time zone used to show dates in the panel and on the support page. */
+export const STORE_TIME_ZONE = "Europe/Moscow";
+
 /** Cookie with the panel language for visitors who are not signed in yet. */
 export const PANEL_LOCALE_COOKIE = "panel_locale";
 
