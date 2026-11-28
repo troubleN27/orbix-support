@@ -35,12 +35,14 @@ export default async function LoginPage({ searchParams }: PageProps<"/admin/logi
         <LocaleSwitcher persist="cookie" />
       </header>
       <main className="flex flex-1 items-start justify-center px-4 pt-10 pb-16 sm:items-center sm:pt-0">
-        <div className="w-full max-w-sm rounded-[18px] border bg-card/90 p-6 shadow-[inset_0_1px_0_rgb(255_255_255/0.05),0_0_0_1px_rgb(96_165_250/0.08),0_24px_60px_-20px_rgb(37_99_235/0.45)] backdrop-blur sm:p-8">
-          <span className="mb-5 grid size-11 place-items-center rounded-xl bg-primary text-white shadow-[0_8px_24px_-8px_rgb(37_99_235/0.8)]">
-            <OrbixMark className="size-6 [&_circle]:fill-white/0" />
-          </span>
-          <h1 className="text-2xl font-semibold">{t("title")}</h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">{t("description")}</p>
+        <div className="w-full max-w-[400px] rounded-[18px] border bg-card/90 p-6 shadow-[inset_0_1px_0_rgb(255_255_255/0.05),0_0_0_1px_rgb(96_165_250/0.08),0_24px_60px_-20px_rgb(37_99_235/0.45)] backdrop-blur sm:p-8">
+          <div className="flex flex-col items-center text-center">
+            <span className="grid size-14 place-items-center rounded-2xl border border-input bg-linear-to-br from-[#1d3a7a] to-background text-foreground shadow-[0_12px_32px_-12px_rgb(37_99_235/0.8)]">
+              <OrbixMark className="size-8" />
+            </span>
+            <h1 className="mt-5 text-[22px] leading-tight font-semibold">{t("title")}</h1>
+            <p className="mt-2 max-w-[17rem] text-sm text-balance text-muted-foreground">{t("description")}</p>
+          </div>
           <LoginForm redirectTo={target} chosenLocale={isLocale(chosen) ? chosen : null} className="mt-6" />
         </div>
       </main>

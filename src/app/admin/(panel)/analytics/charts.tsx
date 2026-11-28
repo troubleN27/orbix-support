@@ -66,7 +66,7 @@ export function ChannelVolumeChart({ data }: { data: ChannelDay[] }) {
           <YAxis {...axis} allowDecimals={false} width={40} />
           <ChartTooltip cursor={{ fill: CURSOR }} content={<ChartTooltipContent labelFormatter={(value) => dayLabel(String(value))} />} />
           <ChartLegend content={<ChartLegendContent />} />
-          {channels.map((channel, index) => (
+          {channels.map((channel) => (
             <Bar
               key={channel}
               dataKey={channel}
@@ -76,7 +76,7 @@ export function ChannelVolumeChart({ data }: { data: ChannelDay[] }) {
               strokeWidth={2}
               maxBarSize={28}
               isAnimationActive={false}
-              radius={index === channels.length - 1 ? [4, 4, 0, 0] : 0}
+              radius={4}
             />
           ))}
         </BarChart>
@@ -101,7 +101,7 @@ export function TopicsChart({ data }: { data: Array<{ category: string; count: n
           <Bar
             dataKey="count"
             fill="var(--color-count)"
-            radius={[0, 4, 4, 0]}
+            radius={4}
             maxBarSize={20}
             isAnimationActive={false}
             label={{ position: "right", fontSize: 11, fill: "var(--muted-foreground)" }}

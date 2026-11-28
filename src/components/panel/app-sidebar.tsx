@@ -60,7 +60,7 @@ export function AppSidebar({
     <Sidebar collapsible="icon">
       <SidebarHeader className="h-12 justify-center border-b px-3">
         <Link href="/admin/inbox" className="rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <Wordmark className="font-heading text-[15px] group-data-[collapsible=icon]:[&>span:not(:first-child)]:hidden" suffix={tCommon("productSuffix")} />
+          <Wordmark className="font-heading text-[15px] text-foreground group-data-[collapsible=icon]:[&>span:not(:first-child)]:hidden" suffix={tCommon("productSuffix")} />
         </Link>
       </SidebarHeader>
       <SidebarContent>

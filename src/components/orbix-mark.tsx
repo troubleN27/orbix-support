@@ -2,8 +2,8 @@ import { cn } from "@/lib/utils";
 
 /**
  * Orbix mark: a camera aperture — six blades around a hexagonal opening with the
- * brand-blue point in the centre. Pure paths (no masks), so it scales and repeats safely.
- * Blades take `currentColor`; the centre point uses the primary color.
+ * light brand-blue point in the centre. Pure paths (no masks), so it scales and repeats safely.
+ * Blades take `currentColor`; the centre point uses the glow color.
  */
 const BLADES =
   "M31.82 42.92L18.31 56.43A28 28 0 0 1 4.22 35.52Z" +
@@ -24,7 +24,7 @@ export function OrbixMark({ className, title }: { className?: string; title?: st
     >
       {title ? <title>{title}</title> : null}
       <path d={BLADES} fill="currentColor" />
-      <circle cx="32" cy="32" r="3.6" className="fill-primary" />
+      <circle cx="32" cy="32" r="3.6" className="fill-glow" />
     </svg>
   );
 }

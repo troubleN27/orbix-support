@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import Link from "next/link";
 
 import {
   Accordion,
@@ -42,7 +41,9 @@ export default async function SupportPage({ params }: PageProps<"/[locale]/suppo
             className="flex items-center rounded-[10px] border bg-background/70 p-[3px] text-xs"
           >
             {locales.map((code) => (
-              <Link
+              // Plain link: a full load re-renders the root layout, so <html lang> and the
+              // client-side texts of the form switch language too.
+              <a
                 key={code}
                 href={`/${code}/support`}
                 hrefLang={code}
@@ -55,7 +56,7 @@ export default async function SupportPage({ params }: PageProps<"/[locale]/suppo
                 )}
               >
                 {code}
-              </Link>
+              </a>
             ))}
           </nav>
         </div>
