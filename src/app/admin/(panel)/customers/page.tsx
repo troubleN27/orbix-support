@@ -62,9 +62,9 @@ export default async function CustomersPage({ searchParams }: PageProps<"/admin/
         <EmptyState>{q ? t("emptyFiltered") : t("empty")}</EmptyState>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-lg border">
+          <div className="overflow-x-auto rounded-[14px] border bg-card">
             <Table>
-              <TableHeader className="bg-sidebar">
+              <TableHeader>
                 <TableRow>
                   <TableHead className="h-9 text-xs">{t("columns.name")}</TableHead>
                   <TableHead className="h-9 text-xs">{t("columns.contacts")}</TableHead>
@@ -77,7 +77,7 @@ export default async function CustomersPage({ searchParams }: PageProps<"/admin/
                 {rows.map((customer) => (
                   <TableRow key={customer.id}>
                     <TableCell className="py-2">
-                      <Link href={`/admin/customers/${customer.id}`} className="font-medium hover:text-primary hover:underline">
+                      <Link href={`/admin/customers/${customer.id}`} className="font-medium hover:text-ice hover:underline">
                         {customer.name || "—"}
                       </Link>
                     </TableCell>

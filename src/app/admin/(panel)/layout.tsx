@@ -18,11 +18,11 @@ export default async function PanelLayout({ children }: LayoutProps<"/admin">) {
   return (
     <SidebarProvider defaultOpen={sidebarOpen}>
       <AppSidebar user={{ name: session.user.name, email: session.user.email }} counters={counters} />
-      <SidebarInset>
-        <header className="flex h-12 shrink-0 items-center gap-2 border-b px-3 md:hidden">
+      <SidebarInset className="min-w-0">
+        <header className="flex h-12 shrink-0 items-center gap-2 border-b bg-sidebar/80 px-3 backdrop-blur md:hidden">
           <SidebarTrigger aria-label={t("toggleSidebar")} />
         </header>
-        <div className="flex-1 px-4 py-5 sm:px-6">{children}</div>
+        <div className="min-w-0 flex-1 px-4 py-6 sm:px-8">{children}</div>
       </SidebarInset>
     </SidebarProvider>
   );

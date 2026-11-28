@@ -47,9 +47,9 @@ export function ThreadControls(props: {
   ] as const;
 
   return (
-    <section className={cn("rounded-lg border bg-card", pending && "opacity-70")}>
-      <h2 className="border-b px-4 py-2.5 text-sm font-semibold">{t("title")}</h2>
-      <div className="flex flex-col gap-2 px-4 py-3">
+    <section className={cn("rounded-[14px] border bg-card shadow-[inset_0_1px_0_rgb(255_255_255/0.04)]", pending && "opacity-70")}>
+      <h2 className="border-b px-5 py-3 text-[11.5px] font-medium tracking-[0.08em] text-muted-foreground uppercase">{t("title")}</h2>
+      <div className="flex flex-col gap-2.5 px-5 py-4">
         {fields.map((field) => (
           <label key={field.key} className="grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-2 text-sm">
             <span className="text-muted-foreground">{t(field.key)}</span>
@@ -113,7 +113,7 @@ export function SheetSyncError({ threadId, code }: { threadId: string; code: str
   const [pending, startTransition] = useTransition();
   const known = ["no_credentials", "no_access", "not_found", "invalid_id", "quota", "failed"].includes(code);
   return (
-    <section role="alert" className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+    <section role="alert" className="rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-300">
       <p className="flex items-center gap-1.5 font-medium">
         <Sheet aria-hidden className="size-4" />
         {t("title")}
@@ -122,7 +122,7 @@ export function SheetSyncError({ threadId, code }: { threadId: string; code: str
       <Button
         size="sm"
         variant="outline"
-        className="mt-2 bg-white"
+        className="mt-2"
         disabled={pending}
         onClick={() => startTransition(async () => report(await retrySheetSync({ threadId }), t("synced")))}
       >

@@ -218,7 +218,7 @@ export function SettingsForm({
         })}
         {select("sheetsLanguage", ["ru", "en"], languageLabel)}
         {syncErrors > 0 ? (
-          <p role="status" className="text-sm text-amber-800">
+          <p role="status" className="text-sm text-amber-400">
             {t("syncErrors", { count: syncErrors })}
           </p>
         ) : null}
@@ -235,7 +235,7 @@ export function SettingsForm({
       </Section>
 
       {/* Sticky save bar */}
-      <div className="sticky bottom-0 -mx-4 flex items-center justify-end gap-3 border-t bg-background/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+      <div className="sticky bottom-0 -mx-4 flex items-center justify-end gap-3 border-t bg-background/80 px-4 py-3 backdrop-blur-md sm:-mx-8 sm:px-8">
         {isDirty ? <span className="text-sm text-muted-foreground">{t("unsaved")}</span> : null}
         <Button type="submit" disabled={saving || !isDirty}>
           {saving ? t("saving") : t("save")}
@@ -247,12 +247,12 @@ export function SettingsForm({
 
 function Section({ title, hint, children }: { title: string; hint: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-lg border bg-card">
-      <div className="border-b px-4 py-3">
-        <h2 className="text-sm font-semibold">{title}</h2>
+    <section className="rounded-[14px] border bg-card shadow-[inset_0_1px_0_rgb(255_255_255/0.04)]">
+      <div className="border-b px-5 py-4">
+        <h2 className="text-[15px] font-semibold">{title}</h2>
         <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>
       </div>
-      <div className="flex flex-col gap-4 px-4 py-4">{children}</div>
+      <div className="flex flex-col gap-4 px-5 py-5">{children}</div>
     </section>
   );
 }

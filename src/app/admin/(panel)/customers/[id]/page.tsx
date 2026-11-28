@@ -48,15 +48,15 @@ export default async function CustomerPage({ params }: Props) {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <section aria-labelledby="customer-threads" className="rounded-lg border bg-card">
-          <h2 id="customer-threads" className="border-b px-4 py-2.5 text-sm font-semibold">
+        <section aria-labelledby="customer-threads" className="rounded-[14px] border bg-card shadow-[inset_0_1px_0_rgb(255_255_255/0.04)]">
+          <h2 id="customer-threads" className="border-b px-5 py-3 text-[11.5px] font-medium tracking-[0.08em] text-muted-foreground uppercase">
             {t("threads")} · {details.threads.length}
           </h2>
           {details.threads.length ? (
             <ul className="divide-y">
               {details.threads.map((thread) => (
                 <li key={thread.id}>
-                  <Link href={`/admin/inbox/${thread.id}`} className="flex items-center gap-3 px-4 py-2.5 hover:bg-sidebar">
+                  <Link href={`/admin/inbox/${thread.id}`} className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-highlight/70">
                     <ChannelIcon channel={thread.channel} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium">
@@ -77,8 +77,8 @@ export default async function CustomerPage({ params }: Props) {
           )}
         </section>
 
-        <section aria-labelledby="customer-orders" className="rounded-lg border bg-card">
-          <h2 id="customer-orders" className="border-b px-4 py-2.5 text-sm font-semibold">
+        <section aria-labelledby="customer-orders" className="rounded-[14px] border bg-card shadow-[inset_0_1px_0_rgb(255_255_255/0.04)]">
+          <h2 id="customer-orders" className="border-b px-5 py-3 text-[11.5px] font-medium tracking-[0.08em] text-muted-foreground uppercase">
             {t("orders")} · {details.orders.length}
           </h2>
           {details.orders.length ? (

@@ -38,7 +38,7 @@ function CustomerCell({ row }: { row: InboxRow }) {
       <ChannelIcon channel={row.channel} className="mt-0.5" />
       <div className="min-w-0">
         <div className={cn("flex items-center gap-1.5 truncate", isNew && "font-semibold")}>
-          {isNew ? <span aria-label={t("newBadge")} className="size-2 shrink-0 rounded-full bg-primary" /> : null}
+          {isNew ? <span aria-label={t("newBadge")} className="size-2 shrink-0 rounded-full bg-glow" /> : null}
           <span className="truncate">{row.customerName || t("noCustomerName")}</span>
         </div>
         <div className="truncate text-xs text-muted-foreground">
@@ -79,7 +79,7 @@ export function InboxTable({
     columnHelper.display({
       id: "topic",
       header: () => t("topic"),
-      cell: ({ row }) => <span className="whitespace-nowrap">{topic(row.original)}</span>,
+      cell: ({ row }) => <span className="block max-w-36 whitespace-normal">{topic(row.original)}</span>,
     }),
     columnHelper.display({
       id: "summary",
@@ -125,13 +125,13 @@ export function InboxTable({
   return (
     <>
       {/* Desktop: table. Rows are clickable; the customer name is the real link for keyboard users. */}
-      <div className="hidden overflow-x-auto rounded-lg border md:block">
+      <div className="hidden overflow-x-auto rounded-[14px] border bg-card md:block">
         <Table>
-          <TableHeader className="bg-sidebar">
+          <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
-                  <TableHead key={header.id} className="h-9 text-xs">
+                  <TableHead key={header.id} className="h-10">
                     {header.isPlaceholder ? null : <table.FlexRender header={header} />}
                   </TableHead>
                 ))}
@@ -143,12 +143,12 @@ export function InboxTable({
               <TableRow
                 key={row.id}
                 onClick={() => router.push(href(row.original))}
-                className={cn("cursor-pointer", row.original.status === "new" && "bg-primary/[0.03]")}
+                className={cn("cursor-pointer", row.original.status === "new" && "bg-glow/[0.04] [&>td:first-child]:shadow-[inset_2px_0_0_var(--glow)]")}
               >
                 {row.getAllCells().map((cell) => (
                   <TableCell
                     key={cell.id}
-                    className={cn("py-2 align-top", cell.column.id === "summary" && "max-w-xs min-w-48 whitespace-normal",
+                    className={cn("py-3 align-top", cell.column.id === "summary" && "max-w-xs min-w-48 whitespace-normal",
                       cell.column.id === "customer" && "max-w-56")}
                   >
                     {cell.column.id === "customer" ? (
@@ -177,8 +177,8 @@ export function InboxTable({
             <Link
               href={href(row)}
               className={cn(
-                "block rounded-lg border bg-card p-3 outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                row.status === "new" && "border-primary/40",
+                "block rounded-xl border bg-card p-3.5 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                row.status === "new" && "border-glow/40 shadow-[inset_2px_0_0_var(--glow)]",
               )}
             >
               <div className="flex items-start justify-between gap-2">

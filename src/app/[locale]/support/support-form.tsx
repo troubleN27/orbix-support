@@ -99,7 +99,7 @@ export function SupportForm({ locale }: { locale: Locale }) {
   if (sent) {
     return (
       <div role="status" className="py-4">
-        <CircleCheck aria-hidden className="size-8 text-primary" />
+        <CircleCheck aria-hidden className="size-8 text-emerald-400" />
         <h2
           id="support-form-title"
           ref={titleRef}

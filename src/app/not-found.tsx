@@ -13,9 +13,9 @@ export default async function NotFound() {
   ]);
 
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center bg-sidebar px-4 text-center">
+    <main className="flex min-h-svh flex-col items-center justify-center px-4 text-center">
       <Wordmark className="text-base" />
-      <p className="mt-8 text-5xl font-semibold tracking-tight text-primary">404</p>
+      <p className="mt-8 font-heading text-6xl font-semibold tracking-tight text-glow">404</p>
       <h1 className="mt-3 text-xl font-semibold">{t("title")}</h1>
       <p className="mt-1.5 max-w-sm text-sm text-muted-foreground">{t("description")}</p>
       <Button asChild className="mt-6">

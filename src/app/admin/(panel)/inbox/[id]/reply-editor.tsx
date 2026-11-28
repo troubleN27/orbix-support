@@ -69,17 +69,17 @@ export function ReplyEditor({
   const disabled = busy !== null;
 
   return (
-    <section aria-labelledby="reply-title" className="rounded-lg border bg-card">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b px-4 py-2.5">
-        <h2 id="reply-title" className="text-sm font-semibold">
+    <section aria-labelledby="reply-title" className="rounded-[14px] border bg-card shadow-[inset_0_1px_0_rgb(255_255_255/0.04)]">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b px-5 py-3">
+        <h2 id="reply-title" className="text-[11.5px] font-medium tracking-[0.08em] text-muted-foreground uppercase">
           {t("title")}
         </h2>
         <span className="text-xs text-muted-foreground">{t("channelHint", { channel: channelLabel })}</span>
       </div>
-      <div className="flex flex-col gap-3 p-4">
+      <div className="flex flex-col gap-3 p-5">
         {aiText && text === aiText ? (
-          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Sparkles aria-hidden className="size-3.5 text-primary" />
+          <p className="flex items-center gap-1.5 text-xs text-ice/90">
+            <Sparkles aria-hidden className="size-3.5 text-ice" />
             {t("draftNote")}
           </p>
         ) : null}
@@ -99,7 +99,7 @@ export function ReplyEditor({
                 key={mode}
                 type="button"
                 size="sm"
-                variant={mode === "regenerate" ? "outline" : "ghost"}
+                variant={mode === "regenerate" ? "ai" : "ghost"}
                 disabled={disabled || isSpam || (mode !== "regenerate" && !text.trim())}
                 onClick={() => rewrite(mode)}
               >

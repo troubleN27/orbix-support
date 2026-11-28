@@ -51,15 +51,17 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/admin/
     <>
       <PageHeader title={tPage("title")} description={tPage("description")} />
 
-      <nav aria-label={t("period")} className="mb-5 inline-flex rounded-md border bg-card p-0.5 text-sm">
+      <nav aria-label={t("period")} className="mb-6 inline-flex rounded-[11px] border bg-background/70 p-[3px] text-sm">
         {PERIODS.map((value) => (
           <Link
             key={value}
             href={value === 30 ? "/admin/analytics" : `/admin/analytics?period=${value}`}
             aria-current={value === period ? "page" : undefined}
             className={cn(
-              "rounded px-3 py-1 font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              value === period ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+              "rounded-lg px-3.5 py-1.5 font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              value === period
+                ? "bg-elevated text-foreground shadow-[inset_0_0_0_1px_var(--input)]"
+                : "text-muted-foreground hover:text-foreground",
             )}
           >
             {t(`periods.${value}`)}
@@ -68,11 +70,18 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/admin/
       </nav>
 
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        {kpis.map((kpi) => (
-          <div key={kpi.label} className="rounded-lg border bg-card px-4 py-3">
-            <dt className="text-xs text-muted-foreground">{kpi.label}</dt>
-            <dd className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">{kpi.value}</dd>
-            {kpi.hint ? <dd className="mt-0.5 text-xs text-muted-foreground">{kpi.hint}</dd> : null}
+        {kpis.map((kpi, index) => (
+          <div
+            key={kpi.label}
+            className={cn(
+              "rounded-[14px] border bg-card px-4 py-3.5 shadow-[inset_0_1px_0_rgb(255_255_255/0.04)]",
+              // The first tile (total requests) carries the brand light, as on the style board.
+              index === 0 && "border-glow/30 bg-linear-150 from-primary/35 via-primary/10 via-60% to-card",
+            )}
+          >
+            <dt className="text-[11.5px] font-medium tracking-[0.08em] text-muted-foreground uppercase">{kpi.label}</dt>
+            <dd className="mt-1.5 font-heading text-[28px] leading-none font-semibold tracking-tight tabular-nums">{kpi.value}</dd>
+            {kpi.hint ? <dd className="mt-2 text-xs text-muted-foreground">{kpi.hint}</dd> : null}
           </div>
         ))}
       </dl>

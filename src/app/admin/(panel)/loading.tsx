@@ -18,7 +18,7 @@ export default function PanelLoading() {
           <Skeleton key={i} className="h-8 w-32" />
         ))}
       </div>
-      <div className="flex flex-col gap-2 rounded-lg border p-3">
+      <div className="flex flex-col gap-2 rounded-[14px] border bg-card p-3">
         {Array.from({ length: 8 }, (_, i) => (
           <Skeleton key={i} className="h-10 w-full" />
         ))}

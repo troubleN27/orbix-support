@@ -13,21 +13,24 @@ import {
 } from "@/components/ui/chart";
 import type { ChannelDay, SentimentDay } from "@/lib/panel/analytics";
 
-// Categorical slots 1–3 of the validated palette (fixed order: web, email, telegram).
-const CHANNEL_COLORS = { web: "#2a78d6", email: "#eb6834", telegram: "#1baf7a" } as const;
-// Single-series charts use the brand blue.
-const PRIMARY = "#2563eb";
+// Categorical slots 1–3 validated for the dark card surface (fixed order: web, email, telegram).
+const CHANNEL_COLORS = { web: "var(--chart-1)", email: "var(--chart-2)", telegram: "var(--chart-3)" } as const;
+// Single-series charts use one lighter brand blue that reads on the dark card.
+const PRIMARY = "var(--chart-4)";
+const GRID = "var(--border)";
+const CURSOR = "rgb(96 165 250 / 0.08)";
+const SURFACE = "var(--card)";
 
-const axis = { tickLine: false, axisLine: false, tick: { fontSize: 11, fill: "#64748b" } } as const;
+const axis = { tickLine: false, axisLine: false, tick: { fontSize: 11, fill: "var(--muted-foreground)" } } as const;
 
 function Card({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-lg border bg-card">
-      <div className="border-b px-4 py-2.5">
-        <h2 className="text-sm font-semibold">{title}</h2>
+    <section className="rounded-[14px] border bg-card shadow-[inset_0_1px_0_rgb(255_255_255/0.04)]">
+      <div className="px-5 pt-4">
+        <h2 className="text-[15px] font-semibold">{title}</h2>
         {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
       </div>
-      <div className="p-4">{children}</div>
+      <div className="p-5 pt-3">{children}</div>
     </section>
   );
 }
@@ -58,10 +61,10 @@ export function ChannelVolumeChart({ data }: { data: ChannelDay[] }) {
     <Card title={t("volume")} hint={t("volumeHint")}>
       <ChartContainer config={config} className="aspect-auto h-64 w-full">
         <BarChart data={data} margin={{ left: -16, right: 4, top: 4 }}>
-          <CartesianGrid vertical={false} stroke="#e2e8f0" />
+          <CartesianGrid vertical={false} stroke={GRID} />
           <XAxis dataKey="day" {...axis} tickFormatter={dayLabel} minTickGap={16} />
           <YAxis {...axis} allowDecimals={false} width={40} />
-          <ChartTooltip cursor={{ fill: "#f1f5f9" }} content={<ChartTooltipContent labelFormatter={(value) => dayLabel(String(value))} />} />
+          <ChartTooltip cursor={{ fill: CURSOR }} content={<ChartTooltipContent labelFormatter={(value) => dayLabel(String(value))} />} />
           <ChartLegend content={<ChartLegendContent />} />
           {channels.map((channel, index) => (
             <Bar
@@ -69,8 +72,8 @@ export function ChannelVolumeChart({ data }: { data: ChannelDay[] }) {
               dataKey={channel}
               stackId="channels"
               fill={`var(--color-${channel})`}
-              stroke="#ffffff"
-              strokeWidth={1}
+              stroke={SURFACE}
+              strokeWidth={2}
               maxBarSize={28}
               isAnimationActive={false}
               radius={index === channels.length - 1 ? [4, 4, 0, 0] : 0}
@@ -93,15 +96,15 @@ export function TopicsChart({ data }: { data: Array<{ category: string; count: n
       <ChartContainer config={config} className="aspect-auto w-full" style={{ height: Math.max(160, rows.length * 34 + 16) }}>
         <BarChart data={rows} layout="vertical" margin={{ left: 0, right: 32, top: 0, bottom: 0 }}>
           <XAxis type="number" hide allowDecimals={false} />
-          <YAxis type="category" dataKey="label" {...axis} width={170} tick={{ fontSize: 12, fill: "#334155" }} />
-          <ChartTooltip cursor={{ fill: "#f1f5f9" }} content={<ChartTooltipContent hideIndicator />} />
+          <YAxis type="category" dataKey="label" {...axis} width={170} tick={{ fontSize: 12, fill: "#b4bed0" }} />
+          <ChartTooltip cursor={{ fill: CURSOR }} content={<ChartTooltipContent hideIndicator />} />
           <Bar
             dataKey="count"
             fill="var(--color-count)"
             radius={[0, 4, 4, 0]}
             maxBarSize={20}
             isAnimationActive={false}
-            label={{ position: "right", fontSize: 11, fill: "#334155" }}
+            label={{ position: "right", fontSize: 11, fill: "var(--muted-foreground)" }}
           />
         </BarChart>
       </ChartContainer>
@@ -120,7 +123,7 @@ export function SentimentChart({ data }: { data: SentimentDay[] }) {
     <Card title={t("sentiment")} hint={t("sentimentHint")}>
       <ChartContainer config={config} className="aspect-auto h-56 w-full">
         <LineChart data={data} margin={{ left: -8, right: 8, top: 8 }}>
-          <CartesianGrid vertical={false} stroke="#e2e8f0" />
+          <CartesianGrid vertical={false} stroke={GRID} />
           <XAxis dataKey="day" {...axis} tickFormatter={dayLabel} minTickGap={16} />
           <YAxis {...axis} domain={[0, 1]} ticks={[0, 0.25, 0.5, 0.75, 1]} tickFormatter={percent} width={56} />
           <ChartTooltip
@@ -142,8 +145,8 @@ export function SentimentChart({ data }: { data: SentimentDay[] }) {
             strokeWidth={2}
             connectNulls
             isAnimationActive={false}
-            dot={{ r: 3, fill: "var(--color-share)", stroke: "#ffffff", strokeWidth: 2 }}
-            activeDot={{ r: 5 }}
+            dot={{ r: 3, fill: "var(--color-share)", stroke: SURFACE, strokeWidth: 2 }}
+            activeDot={{ r: 5, stroke: SURFACE, strokeWidth: 2 }}
           />
         </LineChart>
       </ChartContainer>
@@ -169,8 +172,8 @@ export function ComplaintsList({ data }: { data: Array<{ product: string | null;
                 </span>
                 <span className="shrink-0 font-medium tabular-nums">{item.count}</span>
               </div>
-              <div className="mt-1 h-1.5 rounded-full bg-muted">
-                <div className="h-1.5 rounded-full bg-primary" style={{ width: `${(item.count / max) * 100}%` }} />
+              <div className="mt-1.5 h-1.5 rounded-full bg-highlight">
+                <div className="h-1.5 rounded-full bg-chart-4" style={{ width: `${(item.count / max) * 100}%` }} />
               </div>
             </li>
           ))}

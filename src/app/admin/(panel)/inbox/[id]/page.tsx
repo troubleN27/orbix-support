@@ -57,7 +57,7 @@ export default async function ThreadPage({ params }: Props) {
         </Link>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <ChannelIcon channel={thread.channel} />
-          <h1 className="text-xl font-semibold tracking-tight">{t("title", { number: thread.number })}</h1>
+          <h1 className="text-2xl font-semibold">{t("title", { number: thread.number })}</h1>
           <StatusBadge status={thread.status} />
           <UrgencyBadge urgency={thread.urgency} />
         </div>
@@ -67,19 +67,21 @@ export default async function ThreadPage({ params }: Props) {
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
         {/* Conversation and reply */}
         <div className="flex min-w-0 flex-col gap-5">
-          <section aria-labelledby="conversation-title" className="rounded-lg border bg-card">
-            <h2 id="conversation-title" className="border-b px-4 py-2.5 text-sm font-semibold">
+          <section aria-labelledby="conversation-title" className="rounded-[14px] border bg-card shadow-[inset_0_1px_0_rgb(255_255_255/0.04)]">
+            <h2 id="conversation-title" className="border-b px-5 py-3 text-[11.5px] font-medium tracking-[0.08em] text-muted-foreground uppercase">
               {t("conversation")}
             </h2>
-            <ol className="flex flex-col gap-3 p-4">
+            <ol className="flex flex-col gap-3 p-5">
               {details.conversation.map((message) => {
                 const inbound = message.direction === "in";
                 return (
                   <li key={message.id} className={cn("flex", inbound ? "justify-start" : "justify-end")}>
                     <div
                       className={cn(
-                        "max-w-[92%] rounded-lg px-3 py-2 sm:max-w-[80%]",
-                        inbound ? "bg-sidebar ring-1 ring-border" : "bg-primary/[0.07] ring-1 ring-primary/15",
+                        "max-w-[92%] rounded-2xl px-3.5 py-2.5 sm:max-w-[80%]",
+                        inbound
+                          ? "rounded-tl-sm bg-elevated ring-1 ring-border"
+                          : "rounded-tr-sm bg-linear-to-b from-primary/28 to-primary/18 ring-1 ring-glow/30",
                       )}
                     >
                       <div className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
@@ -88,7 +90,7 @@ export default async function ThreadPage({ params }: Props) {
                         </span>
                         <ChannelIcon channel={message.channel} />
                         <time dateTime={new Date(message.createdAt).toISOString()}>{dateTime(message.createdAt)}</time>
-                        {message.isAutoAck ? <span className="rounded bg-muted px-1">{t("autoAck")}</span> : null}
+                        {message.isAutoAck ? <span className="rounded-md bg-highlight px-1.5 text-ice/90">{t("autoAck")}</span> : null}
                       </div>
                       {/* Plain text only: HTML from emails is never rendered. */}
                       <p className="text-sm break-words whitespace-pre-wrap">{message.body}</p>
@@ -134,9 +136,9 @@ export default async function ThreadPage({ params }: Props) {
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-lg border bg-card">
-      <h2 className="border-b px-4 py-2.5 text-sm font-semibold">{title}</h2>
-      <div className="px-4 py-3 text-sm">{children}</div>
+    <section className="rounded-[14px] border bg-card shadow-[inset_0_1px_0_rgb(255_255_255/0.04)]">
+      <h2 className="border-b px-5 py-3 text-[11.5px] font-medium tracking-[0.08em] text-muted-foreground uppercase">{title}</h2>
+      <div className="px-5 py-4 text-sm">{children}</div>
     </section>
   );
 }
@@ -160,7 +162,7 @@ async function AnalysisCard({ details, locale }: { details: ThreadDetails; local
     <Card title={t("title")}>
       {latestStatus === "pending" ? <p className="mb-2 text-muted-foreground">{t("pending")}</p> : null}
       {latestStatus === "failed" ? (
-        <div className="mb-3 rounded-md bg-destructive/10 p-2 text-destructive">
+        <div className="mb-3 rounded-lg bg-destructive/10 p-2.5 text-destructive ring-1 ring-destructive/30 ring-inset">
           <p>{t("failed")}</p>
           <RetryAnalysisButton threadId={thread.id} className="mt-2" />
         </div>
@@ -213,7 +215,7 @@ async function OrderCard({ details }: { details: ThreadDetails }) {
   return (
     <Card title={t("title", { number: order.number })}>
       {!orderOwnerVerified ? (
-        <p className="mb-2 rounded-md bg-amber-50 p-2 text-xs text-amber-900 ring-1 ring-amber-200">{t("unverified")}</p>
+        <p className="mb-3 rounded-lg bg-amber-400/10 p-2.5 text-xs text-amber-300 ring-1 ring-amber-400/30 ring-inset">{t("unverified")}</p>
       ) : null}
       <dl>
         <Row label={t("status")}>{tLabels(order.status)}</Row>
@@ -229,7 +231,7 @@ async function OrderCard({ details }: { details: ThreadDetails }) {
         <Row label={t("total")}>{format.number(Number(order.total), { style: "currency", currency: order.currency })}</Row>
         <Row label={t("carrier")}>{order.carrier ?? "—"}</Row>
         <Row label={t("tracking")}>
-          <span className="font-mono text-xs">{order.trackingNumber ?? "—"}</span>
+          <span className="font-mono text-xs text-ice">{order.trackingNumber ?? "—"}</span>
         </Row>
         <Row label={t("placed")}>{date(order.createdAt)}</Row>
         <Row label={t("estimated")}>{date(order.estimatedDelivery)}</Row>
@@ -253,7 +255,7 @@ async function CustomerCard({ details }: { details: ThreadDetails }) {
         ) : null}
         {customer.language ? <Row label={t("language")}>{tCommon(customer.language)}</Row> : null}
       </dl>
-      <Link href={`/admin/customers/${customer.id}`} className="mt-2 inline-block text-sm text-primary hover:underline">
+      <Link href={`/admin/customers/${customer.id}`} className="mt-2 inline-block text-sm text-glow hover:underline">
         {t("open")}
       </Link>
     </Card>
