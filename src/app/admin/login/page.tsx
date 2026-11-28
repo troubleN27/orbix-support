@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { OrbixMark } from "@/components/orbix-mark";
 import { Wordmark } from "@/components/wordmark";
-import { isLocale, PANEL_LOCALE_COOKIE } from "@/i18n/config";
+import { isLocale, PANEL_LOCALE_COOKIE, PANEL_LOCALE_PICKED_COOKIE } from "@/i18n/config";
 import { getSession } from "@/lib/auth";
 
 import { LoginForm } from "./login-form";
@@ -23,7 +23,10 @@ export default async function LoginPage({ searchParams }: PageProps<"/admin/logi
   if (session) redirect(target);
 
   const t = await getTranslations("login");
-  const chosen = (await cookies()).get(PANEL_LOCALE_COOKIE)?.value;
+  const cookieStore = await cookies();
+  // Only a language picked here goes to the profile, not one left by the previous sign-out.
+  const chosen =
+    cookieStore.get(PANEL_LOCALE_PICKED_COOKIE)?.value === "1" ? cookieStore.get(PANEL_LOCALE_COOKIE)?.value : null;
   const tCommon = await getTranslations("common");
 
   return (

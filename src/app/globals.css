@@ -10,8 +10,13 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
-  /* Sora has no Cyrillic glyphs: Russian letters fall back to Inter, Latin and digits stay in Sora. */
-  --font-heading: var(--font-sora), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /*
+   * Sora has no Cyrillic glyphs: Russian letters must fall back to Inter, Latin and digits stay in Sora.
+   * The family is named directly instead of var(--font-sora): Turbopack ignores `adjustFontFallback: false`
+   * and puts its "Sora Fallback" face (local Arial, all characters) into that variable, which would draw
+   * Cyrillic in Arial. If the name ever changes, headings simply fall back to Inter.
+   */
+  --font-heading: "Sora", var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --color-elevated: var(--elevated);
   --color-highlight: var(--highlight);
   --color-glow: var(--glow);
@@ -120,10 +125,6 @@
   h3 {
     font-family: var(--font-heading);
     letter-spacing: -0.015em;
-  }
-  /* In Russian the space glyph comes from Sora and is narrower than Inter's: widen word gaps. */
-  :lang(ru) :is(h1, h2, h3, .font-heading) {
-    word-spacing: 0.12em;
   }
   ::selection {
     background-color: rgb(37 99 235 / 0.45);

@@ -30,7 +30,7 @@ export default async function SupportPage({ params }: PageProps<"/[locale]/suppo
   const t = await getTranslations("support");
 
   return (
-    <div className="relative isolate min-h-svh overflow-hidden">
+    <div className="relative isolate min-h-svh overflow-x-clip">
       {/* Oversized aperture as a quiet backdrop behind the intro, echoing the logo stage. */}
       <OrbixMark className="pointer-events-none absolute -top-24 -right-48 -z-10 size-[520px] text-glow opacity-[0.06] lg:-right-20" />
       <header className="sticky top-0 z-20 border-b bg-background/70 backdrop-blur-md">

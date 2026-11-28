@@ -100,20 +100,35 @@ const QUOTE_MARKERS: RegExp[] = [
   /^(from|от|от кого):\s.*@/i,
   // Russian webmail reply header: "Понедельник, 24 ноября 2026, 10:15 +03:00 от Ирина <irina@example.com>:"
   /\sот\s.*<[^<>\s]+@[^<>\s]+>:?\s*$/i,
-  // Gmail reply headers start with a weekday, a date with the year and a time, so they are cut
-  // even when Gmail wraps the rest of the header onto the next line:
-  // "On Sat, Nov 28, 2026 at 9:43 AM …", "On Sat, 28 Nov 2026 at 09:43, …", "On Sat, Nov 28, 2026, 9:43 AM …"
-  /^On\s(mon|tue|wed|thu|fri|sat|sun),\s.*\d{4}\D{1,6}\d{1,2}:\d{2}/i,
-  // "сб, 28 нояб. 2026 г. в 09:43, …" (web) and "сб, 28 нояб. 2026 г., 09:43 …" (mobile)
-  /^[а-яё]{2},\s\d{1,2}\s[а-яё]+\.?\s\d{4}\s?г\.,?\s(в\s)?\d{1,2}:\d{2}/i,
-  // A reply header wrapped after the address: "…, Orbix <support@orbix-shop.ru" + ">:" on the next line.
-  /<[^<>\s]+@[^<>\s]+$/,
 ];
+
+/**
+ * Lines that may open a Gmail reply header which Gmail wraps onto the next line(s):
+ * "On Sat, Nov 28, 2026 at 9:43 AM …", "On Sat, 28 Nov 2026 at 09:43, …", "On Sat, Nov 28, 2026, 9:43 AM …",
+ * "сб, 28 нояб. 2026 г. в 09:43, …", "сб, 28 нояб. 2026 г., 09:43 …", "…, Orbix <support@orbix-shop.ru".
+ * Customer text can look the same, so such a line only counts when the header end follows.
+ */
+const WRAPPED_HEADER_STARTS: RegExp[] = [
+  /^On\s(mon|tue|wed|thu|fri|sat|sun),\s.*\d{4}\D{1,6}\d{1,2}:\d{2}/i,
+  /^[а-яё]{2},\s\d{1,2}\s[а-яё]+\.?\s\d{4}\s?г\.,?\s(в\s)?\d{1,2}:\d{2}/i,
+  /<[^<>\s]+@[^<>\s]*$/,
+];
+
+/** End of a reply header: "… <a@b.c> wrote:", "… <a@b.c>:", "… пишет:". */
+const HEADER_END = /(\swrote|\sпишет|\sнаписал(а|\(а\))?|>)\s*:\s*$/i;
+
+/** The header opened at `index` ends on the same line or one of the next two lines. */
+function isWrappedHeader(lines: string[], index: number): boolean {
+  if (!WRAPPED_HEADER_STARTS.some((m) => m.test(lines[index].trim()))) return false;
+  return lines.slice(index, index + 3).some((line) => HEADER_END.test(line.trim()));
+}
 
 /** Cuts the quoted previous conversation and keeps only the new text of a reply. */
 export function stripQuotes(text: string): string {
   const lines = text.replace(/\r\n/g, "\n").split("\n");
-  const cut = lines.findIndex((line, index) => index > 0 && QUOTE_MARKERS.some((m) => m.test(line.trim())));
+  const cut = lines.findIndex(
+    (line, index) => index > 0 && (QUOTE_MARKERS.some((m) => m.test(line.trim())) || isWrappedHeader(lines, index)),
+  );
   const kept = (cut === -1 ? lines : lines.slice(0, cut)).join("\n").trim();
   return kept || text.trim();
 }

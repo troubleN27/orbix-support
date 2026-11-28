@@ -8,6 +8,12 @@ export const STORE_TIME_ZONE = "Europe/Moscow";
 /** Cookie with the panel language for visitors who are not signed in yet. */
 export const PANEL_LOCALE_COOKIE = "panel_locale";
 
+/**
+ * Marks that the language in PANEL_LOCALE_COOKIE was picked on the login page. Only then it is saved
+ * to the profile at sign-in; a language left over from another manager's sign-out is not.
+ */
+export const PANEL_LOCALE_PICKED_COOKIE = "panel_locale_picked";
+
 export function isLocale(value: unknown): value is Locale {
   return typeof value === "string" && (locales as readonly string[]).includes(value);
 }

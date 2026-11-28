@@ -99,15 +99,17 @@ export function SupportForm({ locale }: { locale: Locale }) {
   if (sent) {
     return (
       <div role="status" className="py-4">
-        <CircleCheck aria-hidden className="size-8 text-emerald-400" />
-        <h2
-          id="support-form-title"
-          ref={titleRef}
-          tabIndex={-1}
-          className="mt-3 text-xl font-semibold tracking-tight outline-none"
-        >
-          {sent.number ? t("success.title", { number: sent.number }) : t("success.titleNoNumber")}
-        </h2>
+        <div className="flex items-center gap-2.5">
+          <h2
+            id="support-form-title"
+            ref={titleRef}
+            tabIndex={-1}
+            className="text-xl font-semibold tracking-tight outline-none"
+          >
+            {sent.number ? t("success.title", { number: sent.number }) : t("success.titleNoNumber")}
+          </h2>
+          <CircleCheck aria-hidden className="size-6 shrink-0 text-emerald-400" />
+        </div>
         <p className="mt-2 text-sm text-muted-foreground">{t("success.text", { email: sent.email })}</p>
         <Button variant="outline" className="mt-6" onClick={() => setSent(null)}>
           {t("success.another")}

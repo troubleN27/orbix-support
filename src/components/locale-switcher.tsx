@@ -37,7 +37,7 @@ export function LocaleSwitcher({
           return;
         }
       } else {
-        rememberPanelLocale(locale);
+        rememberPanelLocale(locale, { pickedOnLogin: true });
       }
       router.refresh();
     });

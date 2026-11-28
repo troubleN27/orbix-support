@@ -16,6 +16,9 @@ const inter = Inter({
 const sora = Sora({
   variable: "--font-sora",
   subsets: ["latin"],
+  // Sora has no Cyrillic: headings name the "Sora" family directly in globals.css (--font-heading),
+  // so Russian letters fall through to Inter rather than to the generated Arial fallback.
+  adjustFontFallback: false,
 });
 
 export async function generateMetadata(): Promise<Metadata> {

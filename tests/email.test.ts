@@ -60,11 +60,15 @@ describe("stripQuotes", () => {
     expect(stripQuotes(text)).toBe("Thanks");
   });
 
-  it("does not cut customer text that only mentions dates", () => {
-    const en = "Hi\nOn Monday, Nov 23, 2026 at 9:43 I placed order OB-104582.\nWhere is it?";
-    const ru = "Здравствуйте\nЗаказ от 28 нояб. 2026 г. в 09:43 ещё не пришёл.";
-    expect(stripQuotes(en)).toBe(en);
-    expect(stripQuotes(ru)).toBe(ru);
+  it("does not cut customer text that only looks like a header start", () => {
+    const texts = [
+      "Hi\nOn Monday, Nov 23, 2026 at 9:43 I placed order OB-104582.\nWhere is it?",
+      "Hello\nOn Mon, Nov 23, 2026 at 9:43 I paid for OB-104582 but it was charged twice.\nPlease refund.",
+      "Здравствуйте\nЗаказ от 28 нояб. 2026 г. в 09:43 ещё не пришёл.",
+      "Здравствуйте\nпн, 23 нояб. 2026 г. в 09:43 я оплатил заказ.\nДеньги списали дважды.",
+      "Добрый день\nПишите мне на <ivan@mail.ru\nили звоните.",
+    ];
+    for (const text of texts) expect(stripQuotes(text)).toBe(text);
   });
 
   it("cuts Outlook-style original message blocks and > quotes", () => {
