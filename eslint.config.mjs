@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Local portfolio video project (not part of the app, not in git).
+    "presentation/**",
   ]),
 ]);
 

@@ -44,3 +44,6 @@ next-env.d.ts
 
 # playwright
 /.playwright-mcp
+
+# local portfolio video project (kept only on this computer)
+/presentation/
