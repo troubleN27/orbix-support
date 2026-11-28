@@ -39,6 +39,7 @@ export function AppSidebar({
   counters: { newCount: number; urgentCount: number };
 }) {
   const t = useTranslations("panel");
+  const tCommon = useTranslations("common");
   const pathname = usePathname();
   const router = useRouter();
   const [signingOut, startSignOut] = useTransition();
@@ -55,7 +56,7 @@ export function AppSidebar({
     <Sidebar collapsible="icon">
       <SidebarHeader className="h-12 justify-center border-b px-3">
         <Link href="/admin/inbox" className="rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <Wordmark className="text-sm group-data-[collapsible=icon]:[&>span:not(:first-child)]:hidden" suffix="Support" />
+          <Wordmark className="text-sm group-data-[collapsible=icon]:[&>span:not(:first-child)]:hidden" suffix={tCommon("productSuffix")} />
         </Link>
       </SidebarHeader>
       <SidebarContent>

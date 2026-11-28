@@ -20,7 +20,8 @@
       "toPanel": "Go to inbox",
       "toSupport": "Go to the support page"
     },
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "productSuffix": "Support"
   },
   "login": {
     "metaTitle": "Sign in to the support panel",

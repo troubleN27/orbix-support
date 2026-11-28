@@ -1,7 +1,7 @@
 {
   "common": {
     "brand": "Orbix",
-    "productName": "Orbix Support",
+    "productName": "Поддержка Orbix",
     "language": "Язык",
     "languages": {
       "ru": "Русский",
@@ -20,7 +20,8 @@
       "toPanel": "Во входящие",
       "toSupport": "На страницу поддержки"
     },
-    "loading": "Загрузка…"
+    "loading": "Загрузка…",
+    "productSuffix": "Поддержка"
   },
   "login": {
     "metaTitle": "Вход в панель поддержки",

@@ -92,6 +92,7 @@ export async function sendToCustomer(input: SendToCustomerInput): Promise<{ mess
         locale,
       }),
       text,
+      fromName: getTranslator(locale)("common.productName"),
       inReplyTo: headers.inReplyTo,
       references: headers.references,
     });

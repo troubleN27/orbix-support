@@ -64,6 +64,8 @@ export type OutgoingEmail = {
   text: string;
   inReplyTo?: string | null;
   references?: string[];
+  /** Sender name shown to the customer, e.g. "Поддержка Orbix". */
+  fromName?: string;
 };
 
 /** Sends a plain-text email from the support mailbox and returns its Message-ID. */
@@ -73,7 +75,7 @@ export async function sendEmail(email: OutgoingEmail): Promise<{ messageId: stri
   const domain = user.split("@")[1];
   const messageId = `<${randomUUID()}@${domain}>`;
   await getTransporter().sendMail({
-    from: { name: process.env.SUPPORT_EMAIL_NAME || "Orbix Support", address: user },
+    from: { name: email.fromName || "Orbix", address: user },
     to: email.to,
     subject: email.subject,
     text: email.text,

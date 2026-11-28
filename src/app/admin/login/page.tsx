@@ -20,11 +20,12 @@ export default async function LoginPage({ searchParams }: PageProps<"/admin/logi
   if (session) redirect(target);
 
   const t = await getTranslations("login");
+  const tCommon = await getTranslations("common");
 
   return (
     <div className="flex min-h-svh flex-col bg-sidebar">
       <header className="flex items-center justify-between px-4 py-4 sm:px-8">
-        <Wordmark className="text-base" suffix="Support" />
+        <Wordmark className="text-base" suffix={tCommon("productSuffix")} />
         <LocaleSwitcher persist="cookie" />
       </header>
       <main className="flex flex-1 items-start justify-center px-4 pt-10 pb-16 sm:items-center sm:pt-0">
