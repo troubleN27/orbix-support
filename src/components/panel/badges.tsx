@@ -1,62 +1,89 @@
-import { Globe, Mail, MessageCircle } from "lucide-react";
+import { Check, Globe, Mail, MessageCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
 
-const pill = "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset";
+/** Tinted pill on the dark surfaces: colored text and dot, ~12% fill, soft ring. */
+const pill =
+  "inline-flex items-center gap-1.5 rounded-full py-0.5 pr-2.5 pl-2 text-xs font-medium whitespace-nowrap ring-1 ring-inset";
 
-const URGENCY_STYLES: Record<string, string> = {
-  critical: "bg-red-50 text-red-700 ring-red-200",
-  high: "bg-orange-50 text-orange-700 ring-orange-200",
-  normal: "bg-blue-50 text-blue-700 ring-blue-200",
-  low: "bg-slate-50 text-slate-600 ring-slate-200",
-};
+const TONES = {
+  red: { pill: "bg-red-400/12 text-red-400 ring-red-400/30", dot: "bg-red-400" },
+  orange: { pill: "bg-orange-400/12 text-orange-400 ring-orange-400/30", dot: "bg-orange-400" },
+  amber: { pill: "bg-amber-400/12 text-amber-400 ring-amber-400/30", dot: "bg-amber-400" },
+  sky: { pill: "bg-glow/12 text-glow ring-glow/30", dot: "bg-glow" },
+  violet: { pill: "bg-violet-400/12 text-violet-400 ring-violet-400/30", dot: "bg-violet-400" },
+  emerald: { pill: "bg-emerald-400/12 text-emerald-400 ring-emerald-400/30", dot: "bg-emerald-400" },
+  slate: { pill: "bg-slate-400/12 text-slate-400 ring-slate-400/30", dot: "bg-slate-400" },
+  spam: { pill: "bg-spam/12 text-spam ring-spam/30", dot: "bg-spam" },
+} as const;
 
-const URGENCY_DOTS: Record<string, string> = {
-  critical: "bg-red-500",
-  high: "bg-orange-500",
-  normal: "bg-blue-500",
-  low: "bg-slate-400",
-};
+type Tone = keyof typeof TONES;
+
+function Pill({
+  tone,
+  pulse,
+  icon,
+  className,
+  children,
+}: {
+  tone: Tone;
+  pulse?: boolean;
+  icon?: React.ReactNode;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <span className={cn(pill, TONES[tone].pill, className)}>
+      {icon ?? (
+        <span
+          aria-hidden
+          className={cn("size-1.5 rounded-full", TONES[tone].dot, pulse && "ring-[3px] ring-current/25")}
+        />
+      )}
+      {children}
+    </span>
+  );
+}
+
+const URGENCY_TONES: Record<string, Tone> = { critical: "red", high: "orange", normal: "sky", low: "slate" };
 
 export function UrgencyBadge({ urgency, className }: { urgency: string | null; className?: string }) {
   const t = useTranslations("labels.urgency");
   if (!urgency) return <span className="text-xs text-muted-foreground">—</span>;
   return (
-    <span className={cn(pill, URGENCY_STYLES[urgency] ?? URGENCY_STYLES.low, className)}>
-      <span aria-hidden className={cn("size-1.5 rounded-full", URGENCY_DOTS[urgency])} />
+    <Pill tone={URGENCY_TONES[urgency] ?? "slate"} pulse={urgency === "critical"} className={className}>
       {t(urgency as "low")}
-    </span>
+    </Pill>
   );
 }
 
-const SENTIMENT_STYLES: Record<string, string> = {
-  positive: "text-emerald-700",
-  neutral: "text-slate-600",
-  negative: "text-red-700",
-};
+const SENTIMENT_TONES: Record<string, Tone> = { positive: "emerald", neutral: "slate", negative: "red" };
 
 export function SentimentLabel({ sentiment }: { sentiment: string | null }) {
   const t = useTranslations("labels.sentiment");
   if (!sentiment) return <span className="text-xs text-muted-foreground">—</span>;
-  return (
-    <span className={cn("text-xs font-medium whitespace-nowrap", SENTIMENT_STYLES[sentiment])}>
-      {t(sentiment as "neutral")}
-    </span>
-  );
+  return <Pill tone={SENTIMENT_TONES[sentiment] ?? "slate"}>{t(sentiment as "neutral")}</Pill>;
 }
 
-const STATUS_STYLES: Record<string, string> = {
-  new: "bg-primary/10 text-primary ring-primary/20",
-  in_progress: "bg-amber-50 text-amber-800 ring-amber-200",
-  waiting: "bg-violet-50 text-violet-700 ring-violet-200",
-  resolved: "bg-emerald-50 text-emerald-700 ring-emerald-200",
-  spam: "bg-slate-100 text-slate-500 ring-slate-200",
+const STATUS_TONES: Record<string, Tone> = {
+  new: "sky",
+  in_progress: "amber",
+  waiting: "violet",
+  resolved: "emerald",
+  spam: "spam",
 };
 
 export function StatusBadge({ status }: { status: string }) {
   const t = useTranslations("labels.threadStatus");
-  return <span className={cn(pill, STATUS_STYLES[status])}>{t(status as "new")}</span>;
+  return (
+    <Pill
+      tone={STATUS_TONES[status] ?? "slate"}
+      icon={status === "resolved" ? <Check aria-hidden className="size-3" strokeWidth={3} /> : undefined}
+    >
+      {t(status as "new")}
+    </Pill>
+  );
 }
 
 const CHANNEL_ICONS = { web: Globe, email: Mail, telegram: MessageCircle } as const;

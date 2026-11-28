@@ -7,7 +7,7 @@ export function Wordmark({ className, suffix }: { className?: string; suffix?: s
     <span className={cn("inline-flex items-center gap-2 font-semibold tracking-tight", className)}>
       <OrbixMark className="size-[1.35em]" />
       <span>Orbix</span>
-      {suffix ? <span className="font-normal text-muted-foreground">{suffix}</span> : null}
+      {suffix ? <span className="font-sans font-normal text-muted-foreground">{suffix}</span> : null}
     </span>
   );
 }

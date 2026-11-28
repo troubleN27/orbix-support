@@ -48,7 +48,7 @@ export function LocaleSwitcher({
       role="group"
       aria-label={t("common.language")}
       className={cn(
-        "inline-flex h-8 items-center rounded-md border bg-background p-0.5 text-xs font-medium",
+        "inline-flex h-8 items-center rounded-[9px] border bg-background/70 p-0.5 text-xs font-medium",
         pending && "opacity-70",
         className,
       )}
@@ -64,9 +64,9 @@ export function LocaleSwitcher({
             title={t(`common.languages.${locale}`)}
             onClick={() => choose(locale)}
             className={cn(
-              "h-full rounded-[5px] px-2.5 uppercase outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+              "h-full rounded-[7px] px-2.5 uppercase outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
               active
-                ? "bg-primary text-primary-foreground"
+                ? "bg-elevated text-ice shadow-[inset_0_0_0_1px_var(--input)]"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >

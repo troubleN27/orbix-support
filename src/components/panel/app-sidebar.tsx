@@ -60,7 +60,7 @@ export function AppSidebar({
     <Sidebar collapsible="icon">
       <SidebarHeader className="h-12 justify-center border-b px-3">
         <Link href="/admin/inbox" className="rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <Wordmark className="text-sm group-data-[collapsible=icon]:[&>span:not(:first-child)]:hidden" suffix={tCommon("productSuffix")} />
+          <Wordmark className="font-heading text-[15px] group-data-[collapsible=icon]:[&>span:not(:first-child)]:hidden" suffix={tCommon("productSuffix")} />
         </Link>
       </SidebarHeader>
       <SidebarContent>
@@ -86,7 +86,7 @@ export function AppSidebar({
                         <span
                           title={t("counters.new")}
                           aria-label={`${t("counters.new")}: ${counters.newCount}`}
-                          className="rounded bg-primary px-1.5 text-primary-foreground"
+                          className="rounded-md bg-primary px-1.5 font-semibold text-primary-foreground tabular-nums"
                         >
                           {counters.newCount}
                         </span>
@@ -95,7 +95,7 @@ export function AppSidebar({
                         <span
                           title={t("counters.urgent")}
                           aria-label={`${t("counters.urgent")}: ${counters.urgentCount}`}
-                          className="rounded bg-red-600 px-1.5 text-white"
+                          className="rounded-md bg-red-400/20 px-1.5 font-semibold text-red-400 tabular-nums"
                         >
                           {counters.urgentCount}
                         </span>
