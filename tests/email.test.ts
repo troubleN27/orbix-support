@@ -43,6 +43,16 @@ describe("stripQuotes", () => {
     ).toBe("Есть новости?");
   });
 
+  it("cuts a Russian Gmail reply header, also when Gmail wraps it after the address", () => {
+    expect(
+      stripQuotes("Спасибо, жду ответа\n\nсб, 28 нояб. 2026 г. в 09:43, Поддержка Orbix <support@orbix-shop.ru\n>:\n\n> Здравствуйте!"),
+    ).toBe("Спасибо, жду ответа");
+    expect(
+      stripQuotes("Спасибо\n\nпн, 1 дек. 2026 г. в 10:05, Orbix <support@orbix-shop.ru>:\n\n> Текст"),
+    ).toBe("Спасибо");
+    expect(stripQuotes("Thanks\n\nOn Mon, 1 Dec 2026 at 10:05, Orbix <support@orbix-shop.ru\n> wrote:\n> Hi")).toBe("Thanks");
+  });
+
   it("cuts Outlook-style original message blocks and > quotes", () => {
     expect(stripQuotes("Ok\n-----Original Message-----\nFrom: a@b.c")).toBe("Ok");
     expect(stripQuotes("Ответ\n> цитата\n> ещё")).toBe("Ответ");
@@ -75,6 +85,16 @@ describe("shouldSkip", () => {
     expect(shouldSkip(mail({ headerValues: { "list-unsubscribe": { url: "x" } } }), SUPPORT)).toBe("mailing-list");
     const own = mail({ from: { value: [{ address: "Support@Orbix-Shop.ru", name: "" }], html: "", text: "" } });
     expect(shouldSkip(own, SUPPORT)).toBe("own-address");
+  });
+
+  it("skips service senders that expect no answer", () => {
+    const from = (address: string) => mail({ from: { value: [{ address, name: "" }], html: "", text: "" } });
+    for (const address of ["no-reply@accounts.google.com", "noreply@shop.com", "No_Reply+alerts@x.com", "donotreply@bank.com", "do-not-reply@x.com", "MAILER-DAEMON@googlemail.com", "postmaster@x.com"]) {
+      expect(shouldSkip(from(address), SUPPORT)).toBe("no-reply");
+    }
+    for (const address of ["norma@gmail.com", "replyme@x.com", "info@noreply-shop.com"]) {
+      expect(shouldSkip(from(address), SUPPORT)).toBeNull();
+    }
   });
 });
 

@@ -100,6 +100,10 @@ const QUOTE_MARKERS: RegExp[] = [
   /^(from|от|от кого):\s.*@/i,
   // Russian webmail reply header: "Понедельник, 24 ноября 2026, 10:15 +03:00 от Ирина <irina@example.com>:"
   /\sот\s.*<[^<>\s]+@[^<>\s]+>:?\s*$/i,
+  // Russian Gmail reply header: "сб, 28 нояб. 2026 г. в 09:43, Поддержка Orbix <support@…> пишет:"
+  /^[а-яё]{2},\s\d{1,2}\s[а-яё]+\.?\s\d{4}\s?г\.\sв\s\d{1,2}:\d{2},/i,
+  // A reply header wrapped after the address: "…, Orbix <support@orbix-shop.ru" + ">:" on the next line.
+  /<[^<>\s]+@[^<>\s]+$/,
 ];
 
 /** Cuts the quoted previous conversation and keeps only the new text of a reply. */
@@ -132,7 +136,10 @@ type MailView = Pick<
   "headers" | "from" | "messageId" | "inReplyTo" | "references" | "subject" | "text" | "html" | "attachments"
 >;
 
-export type SkipReason = "auto-reply" | "mailing-list" | "own-address" | "no-sender";
+export type SkipReason = "auto-reply" | "mailing-list" | "own-address" | "no-reply" | "no-sender";
+
+/** Service senders that never expect an answer: no-reply@, donotreply@, mailer-daemon@, postmaster@. */
+const NO_REPLY_SENDER = /^(no[-_.]?reply|do[-_.]?not[-_.]?reply|mailer-daemon|postmaster)\b/i;
 
 /** Messages that must not become customer requests (SPEC 4.5). */
 export function shouldSkip(mail: MailView, supportEmail: string): SkipReason | null {
@@ -140,6 +147,7 @@ export function shouldSkip(mail: MailView, supportEmail: string): SkipReason | n
   const sender = mail.from?.value[0]?.address?.toLowerCase();
   if (!sender) return "no-sender";
   if (sender === supportEmail.toLowerCase()) return "own-address";
+  if (NO_REPLY_SENDER.test(sender.split("@")[0])) return "no-reply";
 
   const autoSubmitted = String(header("auto-submitted") ?? "").trim().toLowerCase();
   const precedence = String(header("precedence") ?? "").trim().toLowerCase();
