@@ -48,6 +48,8 @@ Next.js 16 (App Router, TS) · Tailwind 4 + shadcn/ui (Radix) · next-intl · Ne
 - `tests/` — Vitest.
 
 ## Заметки
+- Продакшен: https://orbix-support-ruby.vercel.app (Vercel, команда `trouble-n`, проект `orbix-support`, функции в `fra1`; GitHub `troubleN27/orbix-support`, ветка `main` деплоится автоматически). База — та же Neon `orbix-support`, что и локально. Переменные окружения — в Vercel (секреты sensitive); `vercel link` уже сделан (`.vercel/`).
+- Вебхук Telegram смотрит на продакшен. Для локальной проверки через туннель потом верните: `npm run telegram:set-webhook -- --url https://orbix-support-ruby.vercel.app`.
 - Дизайн: одна тёмная тема (класс `dark` на `<html>`, токены в `src/app/globals.css`: `elevated`, `highlight`, `glow`, `ice`, `spam`). Белых фонов нет. Sora без кириллицы — русские буквы в заголовках из Inter; в `--font-heading` семейство `"Sora"` указано напрямую, потому что Turbopack игнорирует `adjustFontFallback: false` и подставляет в `--font-sora` запасной Arial. Цвета статусов — `src/components/panel/badges.tsx`, графиков — `--chart-1…4`.
 - `cacheComponents` в `next.config.ts` выключен намеренно: панель целиком зависит от сессии и языка пользователя.
 - Публичная регистрация отключена (`disableSignUp`); `create-admin` пишет пользователя напрямую с тем же хешированием пароля, что и Better Auth.
