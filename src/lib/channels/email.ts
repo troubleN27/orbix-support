@@ -100,8 +100,12 @@ const QUOTE_MARKERS: RegExp[] = [
   /^(from|от|от кого):\s.*@/i,
   // Russian webmail reply header: "Понедельник, 24 ноября 2026, 10:15 +03:00 от Ирина <irina@example.com>:"
   /\sот\s.*<[^<>\s]+@[^<>\s]+>:?\s*$/i,
-  // Russian Gmail reply header: "сб, 28 нояб. 2026 г. в 09:43, Поддержка Orbix <support@…> пишет:"
-  /^[а-яё]{2},\s\d{1,2}\s[а-яё]+\.?\s\d{4}\s?г\.\sв\s\d{1,2}:\d{2},/i,
+  // Gmail reply headers start with a weekday, a date with the year and a time, so they are cut
+  // even when Gmail wraps the rest of the header onto the next line:
+  // "On Sat, Nov 28, 2026 at 9:43 AM …", "On Sat, 28 Nov 2026 at 09:43, …", "On Sat, Nov 28, 2026, 9:43 AM …"
+  /^On\s(mon|tue|wed|thu|fri|sat|sun),\s.*\d{4}\D{1,6}\d{1,2}:\d{2}/i,
+  // "сб, 28 нояб. 2026 г. в 09:43, …" (web) and "сб, 28 нояб. 2026 г., 09:43 …" (mobile)
+  /^[а-яё]{2},\s\d{1,2}\s[а-яё]+\.?\s\d{4}\s?г\.,?\s(в\s)?\d{1,2}:\d{2}/i,
   // A reply header wrapped after the address: "…, Orbix <support@orbix-shop.ru" + ">:" on the next line.
   /<[^<>\s]+@[^<>\s]+$/,
 ];

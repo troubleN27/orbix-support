@@ -43,14 +43,28 @@ describe("stripQuotes", () => {
     ).toBe("Есть новости?");
   });
 
-  it("cuts a Russian Gmail reply header, also when Gmail wraps it after the address", () => {
-    expect(
-      stripQuotes("Спасибо, жду ответа\n\nсб, 28 нояб. 2026 г. в 09:43, Поддержка Orbix <support@orbix-shop.ru\n>:\n\n> Здравствуйте!"),
-    ).toBe("Спасибо, жду ответа");
-    expect(
-      stripQuotes("Спасибо\n\nпн, 1 дек. 2026 г. в 10:05, Orbix <support@orbix-shop.ru>:\n\n> Текст"),
-    ).toBe("Спасибо");
-    expect(stripQuotes("Thanks\n\nOn Mon, 1 Dec 2026 at 10:05, Orbix <support@orbix-shop.ru\n> wrote:\n> Hi")).toBe("Thanks");
+  // Gmail reply headers in English and Russian, web and mobile, wrapped at different places.
+  const gmailHeaders: Array<[string, string]> = [
+    ["en, one line", "Thanks\n\nOn Sat, Nov 28, 2026 at 9:43 AM Orbix Support <s@x.com> wrote:\n\n> Hi"],
+    ["en, wrapped before the address", "Thanks\n\nOn Sat, Nov 28, 2026 at 9:43 AM Orbix Support\n<s@x.com> wrote:\n\n> Hi"],
+    ["en, wrapped after <", "Thanks\n\nOn Sat, Nov 28, 2026 at 9:43 AM Orbix Support <\ns@x.com> wrote:\n\n> Hi"],
+    ["en, wrapped after the address", "Thanks\n\nOn Sat, Nov 28, 2026 at 9:43 AM Orbix Support <s@x.com\n> wrote:\n\n> Hi"],
+    ["en, UK date", "Thanks\n\nOn Sat, 28 Nov 2026 at 09:43, Orbix Support <s@x.com> wrote:\n\n> Hi"],
+    ["en, mobile", "Thanks\n\nOn Sat, Nov 28, 2026, 9:43 AM Orbix Support <s@x.com> wrote:\n\n> Hi"],
+    ["ru, wrapped after the address", "Thanks\n\nсб, 28 нояб. 2026 г. в 09:43, Поддержка Orbix <s@x.com\n>:\n\n> Текст"],
+    ["ru, wrapped before the address", "Thanks\n\nсб, 28 нояб. 2026 г. в 09:43, Поддержка Orbix\n<s@x.com>:\n\n> Текст"],
+    ["ru, mobile", "Thanks\n\nсб, 28 нояб. 2026 г., 09:43 Поддержка Orbix <s@x.com>:\n\n> Текст"],
+    ["ru, one line", "Thanks\n\nпн, 1 дек. 2026 г. в 10:05, Orbix <s@x.com>:\n\n> Текст"],
+  ];
+  it.each(gmailHeaders)("cuts a Gmail reply header: %s", (_name, text) => {
+    expect(stripQuotes(text)).toBe("Thanks");
+  });
+
+  it("does not cut customer text that only mentions dates", () => {
+    const en = "Hi\nOn Monday, Nov 23, 2026 at 9:43 I placed order OB-104582.\nWhere is it?";
+    const ru = "Здравствуйте\nЗаказ от 28 нояб. 2026 г. в 09:43 ещё не пришёл.";
+    expect(stripQuotes(en)).toBe(en);
+    expect(stripQuotes(ru)).toBe(ru);
   });
 
   it("cuts Outlook-style original message blocks and > quotes", () => {
