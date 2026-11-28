@@ -1,7 +1,7 @@
 "use client";
 
 import { BarChart3, Inbox, LogOut, Settings, Users } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTransition } from "react";
@@ -22,7 +22,9 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar";
 import { Wordmark } from "@/components/wordmark";
+import { isLocale } from "@/i18n/config";
 import { authClient } from "@/lib/auth-client";
+import { rememberPanelLocale } from "@/lib/panel-locale-cookie";
 
 const navItems = [
   { href: "/admin/inbox", key: "inbox", icon: Inbox },
@@ -43,9 +45,11 @@ export function AppSidebar({
   const pathname = usePathname();
   const router = useRouter();
   const [signingOut, startSignOut] = useTransition();
+  const locale = useLocale();
 
   function signOut() {
     startSignOut(async () => {
+      if (isLocale(locale)) rememberPanelLocale(locale);
       await authClient.signOut();
       router.replace("/admin/login");
       router.refresh();

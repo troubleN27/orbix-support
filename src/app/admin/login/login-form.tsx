@@ -10,10 +10,21 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { setPanelLocale } from "@/app/admin/actions";
+import type { Locale } from "@/i18n/config";
 import { authClient } from "@/lib/auth-client";
 import { loginSchema, type LoginInput } from "@/lib/validations/auth";
 
-export function LoginForm({ redirectTo, className }: { redirectTo: string; className?: string }) {
+export function LoginForm({
+  redirectTo,
+  chosenLocale,
+  className,
+}: {
+  redirectTo: string;
+  /** Language picked in this browser before sign-in; it becomes the profile language. */
+  chosenLocale: Locale | null;
+  className?: string;
+}) {
   const t = useTranslations("login");
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
@@ -48,6 +59,8 @@ export function LoginForm({ redirectTo, className }: { redirectTo: string; class
         );
         return;
       }
+      // The last language the manager picked wins over the one saved earlier.
+      if (chosenLocale) await setPanelLocale(chosenLocale).catch(() => null);
       router.replace(redirectTo);
       router.refresh();
     } catch {

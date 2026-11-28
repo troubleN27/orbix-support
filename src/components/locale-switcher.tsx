@@ -6,7 +6,8 @@ import { useTransition } from "react";
 import { toast } from "sonner";
 
 import { setPanelLocale } from "@/app/admin/actions";
-import { locales, PANEL_LOCALE_COOKIE, type Locale } from "@/i18n/config";
+import { locales, type Locale } from "@/i18n/config";
+import { rememberPanelLocale } from "@/lib/panel-locale-cookie";
 import { cn } from "@/lib/utils";
 
 /**
@@ -36,7 +37,7 @@ export function LocaleSwitcher({
           return;
         }
       } else {
-        document.cookie = `${PANEL_LOCALE_COOKIE}=${locale}; path=/admin; max-age=31536000; samesite=lax`;
+        rememberPanelLocale(locale);
       }
       router.refresh();
     });
