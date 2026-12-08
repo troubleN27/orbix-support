@@ -74,6 +74,8 @@ export const customers = pgTable(
     telegramChatId: bigint("telegram_chat_id", { mode: "number" }).unique(),
     telegramUsername: text("telegram_username"),
     language: text("language", { enum: ["ru", "en"] }),
+    // Generated for the guest panel; removed and recreated by the daily guest reset.
+    isGuestSeed: boolean("is_guest_seed").notNull().default(false),
     createdAt: createdAt(),
   },
   (t) => [

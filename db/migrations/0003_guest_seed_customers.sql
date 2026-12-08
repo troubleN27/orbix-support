@@ -1,0 +1,1 @@
+ALTER TABLE "customers" ADD COLUMN "is_guest_seed" boolean DEFAULT false NOT NULL;

@@ -28,6 +28,8 @@ Next.js 16 (App Router, TS) · Tailwind 4 + shadcn/ui (Radix) · next-intl · Ne
 | `npm run seed` | настройки магазина и 60 заказов (идемпотентно) |
 | `npm run create-admin -- --email … --password … [--name …] [--locale ru\|en]` | создать пользователя панели |
 | `npm run guest:create [-- --write-env]` | создать общий гостевой аккаунт (`guest@orbix.local`); с `--write-env` пишет `GUEST_EMAIL/GUEST_PASSWORD` в `.env.local`, не выводя пароль |
+| `npm run guest:prepare -- [--delay ms] [--only id,…] [--fresh]` | AI-анализ гостевых переписок (`evals/messages.json` + `scripts/guest-messages.json`) → `src/lib/guest/data/inbound.json` (коммитится), ~15 мин, продолжает прерванный прогон |
+| `npm run guest:reset` | заменить **все** обращения, клиентов и заказы гостевым набором на текущие даты |
 | `npm run eval -- [--delay ms] [--only id,…]` | прогон AI-анализа по `evals/messages.json`, пороги: тема ≥ 85%, спам ≥ 95% |
 
 ## Структура
@@ -49,7 +51,7 @@ Next.js 16 (App Router, TS) · Tailwind 4 + shadcn/ui (Radix) · next-intl · Ne
 - `tests/` — Vitest.
 
 ## Заметки
-- Гостевой доступ (`docs/guest-access/`): роль `user.role = 'guest'`, вход кнопкой «Войти как гость» (Server Action `signInAsGuest`, пароль только на сервере, 30 входов/час с IP). `requireAdmin()` закрывает настройки, Google Таблицу и «Повторить анализ»; хук Better Auth запрещает гостю смену email/пароля и сессий. «Отправка» гостем сохраняет ответ с `messages.simulated = true` без SMTP/Telegram и без синхронизации с таблицей; обращения с `threads.is_guest_seed` в таблицу не попадают. Язык гостя — только из cookie (аккаунт общий). Переписывание черновика гостем — 30 в сутки.
+- Гостевой доступ (`docs/guest-access/`): роль `user.role = 'guest'`, вход кнопкой «Войти как гость» (Server Action `signInAsGuest`, пароль только на сервере, 30 входов/час с IP). `requireAdmin()` закрывает настройки, Google Таблицу и «Повторить анализ»; хук Better Auth запрещает гостю смену email/пароля и сессий. «Отправка» гостем сохраняет ответ с `messages.simulated = true` без SMTP/Telegram и без синхронизации с таблицей; обращения с `threads.is_guest_seed` в таблицу не попадают. Язык гостя — только из cookie (аккаунт общий). Переписывание черновика гостем — 30 в сутки. Гостевые данные: `src/lib/guest/seed.ts` (`generateGuestData` — чистая функция, зерно — дата по Москве) раскладывает `data/inbound.json` на даты; метки `{{ORDER}}`, `{{TRACKING}}`, `{{PLACED}}`, `{{ESTIMATED}}`, `{{DELIVERED}}` подставляются из сгенерированных заказов. Сброс — `src/lib/guest/reset.ts` (один `db.batch`), Vercel Cron `GET /api/cron/guest-reset` в 22:00 UTC.
 - Продакшен: https://orbix-support-ruby.vercel.app (Vercel, команда `trouble-n`, проект `orbix-support`, функции в `fra1`; GitHub `troubleN27/orbix-support`, ветка `main` деплоится автоматически). База — та же Neon `orbix-support`, что и локально. Переменные окружения — в Vercel (секреты sensitive); `vercel link` уже сделан (`.vercel/`).
 - Вебхук Telegram смотрит на продакшен. Для локальной проверки через туннель потом верните: `npm run telegram:set-webhook -- --url https://orbix-support-ruby.vercel.app`.
 - Дизайн: одна тёмная тема (класс `dark` на `<html>`, токены в `src/app/globals.css`: `elevated`, `highlight`, `glow`, `ice`, `spam`). Белых фонов нет. Sora без кириллицы — русские буквы в заголовках из Inter; в `--font-heading` семейство `"Sora"` указано напрямую, потому что Turbopack игнорирует `adjustFontFallback: false` и подставляет в `--font-sora` запасной Arial. Цвета статусов — `src/components/panel/badges.tsx`, графиков — `--chart-1…4`.
