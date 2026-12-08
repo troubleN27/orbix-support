@@ -25,3 +25,8 @@ export function guestRewriteKey(now: Date, timeZone: string): string {
   const day = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
   return `guest-rewrite:${day}`;
 }
+
+/** Guest mode is on when the guest account is configured (GUEST_EMAIL and GUEST_PASSWORD). */
+export function isGuestModeEnabled(): boolean {
+  return Boolean(process.env.GUEST_EMAIL && process.env.GUEST_PASSWORD);
+}

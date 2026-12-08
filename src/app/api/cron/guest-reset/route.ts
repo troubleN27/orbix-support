@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { isGuestModeEnabled } from "@/lib/guest/rules";
 import { hasCronSecret } from "@/lib/request-auth";
 
 export const maxDuration = 60;
@@ -11,6 +12,10 @@ export const maxDuration = 60;
 export async function GET(request: Request) {
   if (!hasCronSecret(request)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
+  // The reset wipes every request: it runs only where the guest panel is switched on.
+  if (!isGuestModeEnabled()) {
+    return NextResponse.json({ error: "guest_mode_disabled" }, { status: 404 });
   }
 
   try {

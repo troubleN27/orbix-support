@@ -195,4 +195,28 @@ describe("GET /api/cron/guest-reset", () => {
     expect(batches).toHaveLength(0);
     vi.unstubAllEnvs();
   });
+
+  it("does nothing while guest mode is off", async () => {
+    vi.stubEnv("CRON_SECRET", "test-cron-secret-value");
+    vi.stubEnv("GUEST_EMAIL", "");
+    vi.stubEnv("GUEST_PASSWORD", "");
+    const { GET } = await import("@/app/api/cron/guest-reset/route");
+    const headers = { authorization: "Bearer test-cron-secret-value" };
+    const response = await GET(new Request("http://localhost/api/cron/guest-reset", { headers }));
+    expect(response.status).toBe(404);
+    expect(batches).toHaveLength(0);
+    vi.unstubAllEnvs();
+  });
+
+  it("resets the data when guest mode is on", async () => {
+    vi.stubEnv("CRON_SECRET", "test-cron-secret-value");
+    vi.stubEnv("GUEST_EMAIL", "guest@orbix.local");
+    vi.stubEnv("GUEST_PASSWORD", "test-guest-password");
+    const { GET } = await import("@/app/api/cron/guest-reset/route");
+    const headers = { authorization: "Bearer test-cron-secret-value" };
+    const response = await GET(new Request("http://localhost/api/cron/guest-reset", { headers }));
+    expect(response.status).toBe(200);
+    expect(batches).toHaveLength(1);
+    vi.unstubAllEnvs();
+  });
 });
