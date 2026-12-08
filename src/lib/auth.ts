@@ -46,7 +46,7 @@ export const auth = betterAuth({
     },
   },
   hooks: {
-    // The guest account is shared: a guest may not change its email, password or sessions.
+    // The guest account is shared: a guest may only read its session and sign in or out.
     before: createAuthMiddleware(async (ctx) => {
       if (!isGuestRestrictedAuthPath(ctx.path)) return;
       const session = await getSessionFromCtx<{ role?: string | null }>(ctx);

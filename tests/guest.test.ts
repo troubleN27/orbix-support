@@ -141,10 +141,20 @@ describe("sign in as guest", () => {
 
 describe("guest rules", () => {
   it("block account changes for the guest in Better Auth", () => {
-    for (const path of ["/change-password", "/change-email", "/update-user", "/delete-user", "/revoke-other-sessions"]) {
+    for (const path of [
+      "/change-password",
+      "/change-email",
+      "/update-user",
+      "/delete-user",
+      "/list-sessions",
+      "/revoke-other-sessions",
+      "/list-accounts",
+      "/unlink-account",
+      undefined,
+    ]) {
       expect(isGuestRestrictedAuthPath(path)).toBe(true);
     }
-    for (const path of ["/sign-in/email", "/sign-out", "/get-session", undefined]) {
+    for (const path of ["/sign-in/email", "/sign-out", "/get-session"]) {
       expect(isGuestRestrictedAuthPath(path)).toBe(false);
     }
   });

@@ -1,19 +1,14 @@
 // Guest-mode rules that are shared by the server code and its tests (no server-only imports).
 
-/** Better Auth endpoints that a guest may not call: email, password, profile and sessions. */
-const GUEST_RESTRICTED_AUTH_PATHS = new Set([
-  "/change-password",
-  "/change-email",
-  "/update-user",
-  "/delete-user",
-  "/set-password",
-  "/revoke-session",
-  "/revoke-sessions",
-  "/revoke-other-sessions",
-]);
+/**
+ * The only Better Auth endpoints a signed-in guest may call. Everything else (email, password,
+ * profile, listing or revoking sessions of the shared account, linked accounts) is refused, so
+ * one visitor can never see or change what another visitor does.
+ */
+const GUEST_ALLOWED_AUTH_PATHS = new Set(["/get-session", "/sign-out", "/sign-in/email"]);
 
 export function isGuestRestrictedAuthPath(path: string | undefined): boolean {
-  return Boolean(path && GUEST_RESTRICTED_AUTH_PATHS.has(path));
+  return !path || !GUEST_ALLOWED_AUTH_PATHS.has(path);
 }
 
 /** At most this many guest sign-ins per IP per hour. */
