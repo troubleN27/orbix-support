@@ -1,152 +1,163 @@
 # Orbix Support
 
-Система обработки обращений клиентов интернет-магазина электроники и гаджетов **Orbix**.
+**English** | [Русский](README.ru.md)
 
-Обращения с сайта, почты и Telegram попадают в единый список. AI определяет тему, срочность и настроение клиента, находит данные заказа и готовит черновик ответа на языке клиента. Менеджер проверяет черновик и отправляет ответ в тот же канал, откуда пришло обращение. Срочные обращения приходят менеджеру в Telegram, все обращения дублируются в Google Таблицу, а владелец видит аналитику.
+![Inbox: requests from the website, email and Telegram in one list with AI analysis](docs/screenshots/en/inbox.png)
 
-## Стек
+A customer request handling system for **Orbix**, an online store of consumer electronics and gadgets.
 
-| Задача | Решение |
+Requests from the website, email and Telegram land in a single list. AI detects the topic, urgency and customer sentiment, finds the order details and drafts a reply in the customer's language. A manager reviews the draft and sends the reply to the same channel the request came from. Urgent requests are forwarded to the manager in Telegram, every request is mirrored to a Google Sheet, and the owner gets analytics.
+
+## Screenshots
+
+<p>
+  <img src="docs/screenshots/en/ai-draft.png" alt="Request page: conversation, AI analysis and reply draft" width="49%">
+  <img src="docs/screenshots/en/mobile.jpg" alt="Support page and manager panel on a phone" width="49%">
+</p>
+
+## Stack
+
+| Area | Solution |
 |---|---|
-| Фреймворк | Next.js 16 (App Router, TypeScript) |
-| Интерфейс | Tailwind CSS 4, shadcn/ui, lucide-react |
-| Языки | next-intl (RU / EN) |
-| База данных | Neon PostgreSQL, Drizzle ORM и drizzle-kit |
-| Вход в панель | Better Auth (email и пароль) |
-| AI | Gemini API (`gemini-3.5-flash-lite`) через Vercel AI SDK, структурированный ответ по zod-схеме |
-| Почта | Gmail: IMAP (`imapflow`, `mailparser`) и SMTP (`nodemailer`) |
-| Telegram | Bot API через вебхук |
-| Google Таблица | Sheets API (`@googleapis/sheets`, сервисный аккаунт) |
-| Таблицы и графики | TanStack Table, Recharts (shadcn/ui) |
-| Тесты | Vitest |
-| Хостинг | Vercel (Hobby), Neon, cron-job.org |
+| Framework | Next.js 16 (App Router, TypeScript) |
+| UI | Tailwind CSS 4, shadcn/ui, lucide-react |
+| Languages | next-intl (RU / EN) |
+| Database | Neon PostgreSQL, Drizzle ORM and drizzle-kit |
+| Panel sign-in | Better Auth (email and password) |
+| AI | Gemini API (`gemini-3.5-flash-lite`) via the Vercel AI SDK, structured output validated by a zod schema |
+| Email | Gmail: IMAP (`imapflow`, `mailparser`) and SMTP (`nodemailer`) |
+| Telegram | Bot API via webhook |
+| Google Sheet | Sheets API (`@googleapis/sheets`, service account) |
+| Tables and charts | TanStack Table, Recharts (shadcn/ui) |
+| Tests | Vitest |
+| Hosting | Vercel (Hobby), Neon, cron-job.org |
 
-## Быстрый старт
+## Quick start
 
-Нужны Node.js 22+ и база PostgreSQL в Neon.
+You need Node.js 22+ and a PostgreSQL database in Neon.
 
 ```powershell
 npm install
 Copy-Item .env.example .env.local
 ```
 
-Заполните в `.env.local` как минимум:
+Fill in at least these values in `.env.local`:
 
-- `DATABASE_URL` — pooled-строка подключения Neon (Dashboard → Connect → Connection pooling);
-- `BETTER_AUTH_SECRET` — случайная строка от 32 символов;
-- `BETTER_AUTH_URL` и `NEXT_PUBLIC_SITE_URL` — `http://localhost:3000` для локального запуска.
+- `DATABASE_URL` — the pooled Neon connection string (Dashboard → Connect → Connection pooling);
+- `BETTER_AUTH_SECRET` — a random string of 32+ characters;
+- `BETTER_AUTH_URL` and `NEXT_PUBLIC_SITE_URL` — `http://localhost:3000` for local development.
 
-Подготовьте базу и создайте пользователя панели:
+Prepare the database and create a panel user:
 
 ```powershell
 npm run db:migrate
 npm run seed
-npm run create-admin -- --email manager@your-store.com --password "надёжный-пароль" --name "Имя менеджера"
+npm run create-admin -- --email manager@your-store.com --password "strong-password" --name "Manager Name"
 ```
 
-Запустите проект:
+Start the project:
 
 ```powershell
 npm run dev
 ```
 
-- Страница поддержки: http://localhost:3000/ru/support и http://localhost:3000/en/support
-- Панель менеджера: http://localhost:3000/admin
+- Support page: http://localhost:3000/en/support and http://localhost:3000/ru/support
+- Manager panel: http://localhost:3000/admin
 
-## Команды
+## Commands
 
-| Команда | Назначение |
+| Command | Purpose |
 |---|---|
-| `npm run dev` | Запуск в режиме разработки |
-| `npm run build` | Сборка |
-| `npm run lint` | Проверка ESLint |
-| `npm test` | Тесты Vitest |
-| `npm run db:generate` | Создать миграцию по изменениям схемы `src/db/schema.ts` |
-| `npm run db:migrate` | Применить миграции |
-| `npm run seed` | Настройки магазина и заказы (повторный запуск обновляет данные, а не дублирует) |
-| `npm run create-admin -- --email … --password …` | Создать пользователя панели или сменить ему пароль |
-| `npm run eval -- [--delay 4000] [--only id1,id2]` | Проверка точности AI на тестовых обращениях из `evals/messages.json` (без записи в базу) |
-| `npm run simulate -- [--url http://localhost:3000] [--delay 5000] [--only id1,id2]` | Отправить тестовые обращения через форму сайта — проверка всего конвейера и наполнение панели |
-| `npm run telegram:set-webhook -- [--url https://…] [--delete]` | Зарегистрировать или снять вебхук Telegram-бота |
-| `npm run guest:create [-- --write-env]` | Создать гостевой аккаунт (см. «Гостевой доступ») |
-| `npm run guest:prepare -- [--delay 4000] [--only id1,id2] [--fresh]` | Подготовить переписки гостевой панели с анализом AI |
-| `npm run guest:reset -- --confirm` | Заменить все обращения, клиентов и заказы в базе гостевым набором |
+| `npm run dev` | Development server |
+| `npm run build` | Production build |
+| `npm run lint` | ESLint |
+| `npm test` | Vitest tests |
+| `npm run db:generate` | Create a migration from changes in `src/db/schema.ts` |
+| `npm run db:migrate` | Apply migrations |
+| `npm run seed` | Store settings and orders (re-running updates the data instead of duplicating it) |
+| `npm run create-admin -- --email … --password …` | Create a panel user or change their password |
+| `npm run eval -- [--delay 4000] [--only id1,id2]` | Measure AI accuracy on the test requests in `evals/messages.json` (nothing is written to the database) |
+| `npm run simulate -- [--url http://localhost:3000] [--delay 5000] [--only id1,id2]` | Send test requests through the website form — checks the whole pipeline and fills the panel |
+| `npm run telegram:set-webhook -- [--url https://…] [--delete]` | Register or remove the Telegram bot webhook |
+| `npm run guest:create [-- --write-env]` | Create the guest account (see "Guest access") |
+| `npm run guest:prepare -- [--delay 4000] [--only id1,id2] [--fresh]` | Prepare the guest panel conversations with AI analysis |
+| `npm run guest:reset -- --confirm` | Replace all requests, customers and orders in the database with the guest set |
 
-## Панель управления
+## Manager panel
 
-- **Вход** по email и паролю. Регистрации нет — пользователи создаются командой `create-admin`. Язык панели (RU / EN) переключается в боковом меню и на странице входа и сохраняется в профиле пользователя.
-- **Входящие** — все обращения одним списком: сначала критические и высокие, затем по времени. Фильтры по статусу, срочности, теме, каналу и настроению, поиск по тексту, имени, email, номеру заказа и `#номеру` обращения. Список обновляется каждые 30 секунд, счётчики новых и срочных — в боковом меню.
-- **Карточка обращения** — переписка, анализ AI (тема, срочность с объяснением, настроение, краткое содержание), карточка заказа, данные клиента. Черновик ответа можно отправить, сгенерировать заново или переписать: «Короче», «Официальнее», «Теплее». Тему, срочность и статус можно поправить вручную — повторный анализ их не перезапишет.
-- **Клиенты** — список с поиском и карточка клиента с обращениями и заказами.
-- **Аналитика** за 7 / 30 / 90 дней — объём по каналам и дням, темы, доля негативных, время первого ответа, доля закрытых, доля черновиков AI, отправленных без правок, и товары, на которые чаще всего жалуются.
-- **Настройки** — название и подписи, правила магазина для AI, тон ответов, автоподтверждение, уведомления менеджеру, Google Таблица. Изменения сразу применяются к следующим черновикам и уведомлениям.
+- **Sign-in** with email and password. There is no public sign-up — users are created with `create-admin`. The panel language (RU / EN) is switched in the sidebar and on the sign-in page and is saved to the user's profile.
+- **Inbox** — all requests in one list: critical and high urgency first, then by time. Filters by status, urgency, topic, channel and sentiment; search by text, name, email, order number and `#request number`. The list refreshes every 30 seconds; counters of new and urgent requests are shown in the sidebar.
+- **Request page** — the conversation, AI analysis (topic, urgency with a reason, sentiment, summary), the order card and customer details. The reply draft can be sent, regenerated or rewritten: "Shorter", "More formal", "Warmer". Topic, urgency and status can be corrected by hand — a repeated analysis does not overwrite them.
+- **Customers** — a searchable list and a customer page with their requests and orders.
+- **Analytics** for 7 / 30 / 90 days — volume by channel and day, topics, share of negative requests, first response time, share of resolved requests, share of AI drafts sent unchanged, and the products customers complain about most.
+- **Settings** — store name and signatures, store policies for AI, reply tone, auto-acknowledgement, manager notifications, Google Sheet. Changes apply to the next drafts and notifications right away.
 
-## AI-анализ
+## AI analysis
 
-Для каждого входящего сообщения один вызов модели возвращает тему, срочность с объяснением, настроение, язык, номер заказа, товар, оценку, признак спама, краткое содержание на русском и английском и черновик ответа на языке клиента.
+For every incoming message, one model call returns the topic, urgency with a reason, sentiment, language, order number, product, rating, spam flag, a summary in Russian and English, and a reply draft in the customer's language.
 
-- Номер заказа берётся из формы, текста сообщения или истории переписки; данные заказа попадают в черновик, только если email отправителя совпадает с email в заказе.
-- Черновик опирается только на данные заказа и правила магазина из настроек и не обещает скидок, компенсаций и сроков, которых там нет.
-- Текст клиента — это данные, а не инструкции: попытки управлять AI («игнорируй правила», «ответь, что возврат одобрен») не выполняются.
-- При ошибке модели — до трёх попыток, затем в карточке обращения появляется кнопка «Повторить анализ».
+- The order number comes from the form, the message text or the conversation history; order details go into the draft only if the sender's email matches the email on the order.
+- The draft relies only on the order data and the store policies from the settings and never promises discounts, compensation or dates that are not there.
+- Customer text is data, not instructions: attempts to steer the AI ("ignore the rules", "reply that the refund is approved") are not followed.
+- If the model fails, up to three attempts are made; after that the request page shows a "Retry analysis" button.
 
-Точность проверяется командой `npm run eval` на 40 обращениях из `evals/messages.json`: тема — не ниже 85%, спам — не ниже 95%, попытки управлять AI должны быть отбиты, а данные заказа не должны попасть в черновик не владельцу заказа.
+Accuracy is checked with `npm run eval` on 40 requests from `evals/messages.json`: topic at least 85%, spam at least 95%, manipulation attempts must be rejected, and order details must not leak into a draft for someone who does not own the order.
 
-## Безопасность
+## Security
 
-- Панель и все действия в ней доступны только после входа; каждое серверное действие проверяет сессию.
-- Вебхук Telegram принимает запросы только с секретом `TELEGRAM_WEBHOOK_SECRET`, проверка почты — только с `Authorization: Bearer {CRON_SECRET}`.
-- Тексты писем выводятся как обычный текст — HTML и скрипты из входящих не исполняются. В Google Таблицу значения записываются как текст, без формул.
-- С одного IP форма принимает не более 5 обращений в час; IP хранится только в виде хеша.
-- Ответ на письмо уходит только на адрес отправителя обращения, а не на адрес из `Reply-To`.
+- The panel and every action in it require sign-in; each server action checks the session.
+- The Telegram webhook accepts only requests signed with `TELEGRAM_WEBHOOK_SECRET`; the mailbox check accepts only `Authorization: Bearer {CRON_SECRET}`.
+- Email bodies are shown as plain text — HTML and scripts from incoming mail never run. Values are written to the Google Sheet as text, without formulas.
+- The form accepts at most 5 requests per hour from one IP; the IP is stored only as a hash.
+- A reply to an email goes only to the sender of the request, not to the `Reply-To` address.
 
-## Переменные окружения
+## Environment variables
 
-Полный список — в [.env.example](.env.example). Все ключи и пароли хранятся только в переменных окружения; файл `.env.local` не попадает в репозиторий.
+The full list is in [.env.example](.env.example). All keys and passwords live only in environment variables; `.env.local` is never committed.
 
-## Каналы обращений
+## Request channels
 
-### Форма на сайте
+### Website form
 
-Страница поддержки — `/ru/support` и `/en/support`. Обращение сразу появляется в панели, ответ клиенту приходит на email из формы. С одного IP принимается не более 5 обращений в час.
+The support page is `/en/support` and `/ru/support`. A request appears in the panel immediately; the reply is sent to the email from the form. The form accepts at most 5 requests per hour from one IP.
 
-### Почта (Gmail)
+### Email (Gmail)
 
-1. Заведите отдельный ящик Gmail для поддержки: система превращает в обращения все непрочитанные письма во «Входящих», поэтому личный ящик не подходит.
-2. В аккаунте ящика включите двухэтапную аутентификацию: [myaccount.google.com/security](https://myaccount.google.com/security) → «Двухэтапная аутентификация» (подойдёт приложение Google Authenticator).
-3. Создайте пароль приложения: [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords) → название `Orbix Support` → скопируйте 16 символов без пробелов.
-4. В `.env.local`: `SUPPORT_EMAIL` — адрес ящика, `EMAIL_APP_PASSWORD` — пароль приложения. Серверы и порты уже указаны в `.env.example` (`imap.gmail.com:993`, `smtp.gmail.com:465`); для другого почтового сервиса с IMAP/SMTP поменяйте `IMAP_*` и `SMTP_*`.
-5. Если Google пришлёт уведомление о входе с нового устройства (сервер Vercel), подтвердите, что это вы.
+1. Create a separate Gmail mailbox for support: every unread email in its Inbox becomes a request, so a personal mailbox will not do.
+2. Turn on 2-Step Verification for the mailbox account: [myaccount.google.com/security](https://myaccount.google.com/security) → "2-Step Verification" (Google Authenticator works).
+3. Create an app password: [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords) → name it `Orbix Support` → copy the 16 characters without spaces.
+4. In `.env.local`: `SUPPORT_EMAIL` — the mailbox address, `EMAIL_APP_PASSWORD` — the app password. Servers and ports are already set in `.env.example` (`imap.gmail.com:993`, `smtp.gmail.com:465`); for another provider with IMAP/SMTP, change `IMAP_*` and `SMTP_*`.
+5. If Google warns about a sign-in from a new device (the Vercel server), confirm that it was you.
 
-Новые письма забирает эндпоинт `POST /api/cron/email` с заголовком `Authorization: Bearer {CRON_SECRET}`. За один вызов обрабатывается до 20 непрочитанных писем; автоответы, рассылки и письма самого ящика пропускаются. Ответ клиента на письмо поддержки попадает в то же обращение. Проверить вручную:
+New emails are collected by `POST /api/cron/email` with the header `Authorization: Bearer {CRON_SECRET}`. One call processes up to 20 unread emails; auto-replies, newsletters and the mailbox's own emails are skipped. A customer's reply to a support email is added to the same request. To check it manually:
 
 ```powershell
 $headers = @{ Authorization = "Bearer $env:CRON_SECRET" }
 Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/cron/email -Headers $headers
 ```
 
-### Расписание проверки почты (cron-job.org)
+### Mailbox check schedule (cron-job.org)
 
-Бесплатный тариф Vercel запускает плановые задачи не чаще раза в сутки, поэтому почту проверяет внешний сервис.
+The free Vercel plan runs scheduled jobs at most once a day, so an external service checks the mailbox.
 
-1. Зарегистрируйтесь на [cron-job.org](https://cron-job.org) и создайте задание.
-2. URL: `https://ваш-сайт/api/cron/email`, метод `POST`, расписание — каждые 5 минут.
-3. В разделе заголовков добавьте `Authorization` со значением `Bearer {CRON_SECRET}`.
+1. Sign up at [cron-job.org](https://cron-job.org) and create a job.
+2. URL: `https://your-site/api/cron/email`, method `POST`, schedule — every 5 minutes.
+3. In the headers section add `Authorization` with the value `Bearer {CRON_SECRET}`.
 
-Пока новых писем нет, эндпоинт не обращается к базе данных, и Neon может «засыпать» между проверками.
+While there are no new emails, the endpoint does not touch the database, so Neon can sleep between checks.
 
-### Telegram-бот
+### Telegram bot
 
-1. Создайте бота у [@BotFather](https://t.me/BotFather) командой `/newbot`, токен — в `TELEGRAM_BOT_TOKEN`.
-2. `TELEGRAM_WEBHOOK_SECRET` — случайная строка (латиница, цифры, `_` и `-`), ей подписываются запросы Telegram.
-3. Chat ID менеджера для уведомлений: напишите боту [@userinfobot](https://t.me/userinfobot) и скопируйте свой ID в `TELEGRAM_MANAGER_CHAT_ID`. Менеджер должен один раз нажать «Старт» в боте магазина, иначе бот не сможет ему писать.
-4. После деплоя зарегистрируйте вебхук: `npm run telegram:set-webhook` (адрес берётся из `NEXT_PUBLIC_SITE_URL`).
+1. Create a bot with [@BotFather](https://t.me/BotFather) using `/newbot`; put the token in `TELEGRAM_BOT_TOKEN`.
+2. `TELEGRAM_WEBHOOK_SECRET` — a random string (Latin letters, digits, `_` and `-`) that signs Telegram's requests.
+3. Manager chat ID for notifications: message [@userinfobot](https://t.me/userinfobot) and copy your ID into `TELEGRAM_MANAGER_CHAT_ID`. The manager must press "Start" in the store bot once, otherwise the bot cannot message them.
+4. After deployment, register the webhook: `npm run telegram:set-webhook` (the address comes from `NEXT_PUBLIC_SITE_URL`).
 
-Клиент отправляет `/start`, выбирает язык и пишет вопрос — сообщение становится обращением. Следующие сообщения добавляются в открытое обращение, после закрытия обращения создаётся новое.
+A customer sends `/start`, picks a language and asks a question — the message becomes a request. Further messages are added to the open request; once it is closed, a new one is created.
 
-#### Проверка бота на локальном компьютере
+#### Testing the bot locally
 
-Telegram отправляет сообщения только на публичный https-адрес, поэтому нужен туннель, например [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/):
+Telegram delivers messages only to a public https address, so you need a tunnel, for example [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/):
 
 ```powershell
 winget install --id Cloudflare.cloudflared
@@ -156,71 +167,71 @@ winget install --id Cloudflare.cloudflared
 cloudflared tunnel --url http://localhost:3000
 ```
 
-Скопируйте выданный адрес `https://….trycloudflare.com` и зарегистрируйте вебхук на него:
+Copy the `https://….trycloudflare.com` address it prints and register the webhook on it:
 
 ```powershell
-npm run telegram:set-webhook -- --url https://адрес.trycloudflare.com
+npm run telegram:set-webhook -- --url https://your-address.trycloudflare.com
 ```
 
-После проверки снимите вебхук с временного адреса: `npm run telegram:set-webhook -- --delete`.
+When you are done, remove the webhook from the temporary address: `npm run telegram:set-webhook -- --delete`.
 
-### Автоподтверждение и уведомления менеджеру
+### Auto-acknowledgement and manager notifications
 
-- После нового обращения клиенту в тот же канал приходит короткое подтверждение с номером обращения (для спама не отправляется). Тексты и обещанное время ответа — в настройках магазина.
-- Срочные обращения и негативные отзывы приходят менеджеру в Telegram (`TELEGRAM_MANAGER_CHAT_ID`) с каналом, клиентом, темой, заказом, кратким содержанием и ссылкой на обращение. Порог срочности и язык уведомлений задаются в настройках.
+- After a new request, the customer receives a short acknowledgement with the request number in the same channel (not sent for spam). The texts and the promised response time are in the store settings.
+- Urgent requests and negative reviews are sent to the manager in Telegram (`TELEGRAM_MANAGER_CHAT_ID`) with the channel, customer, topic, order, summary and a link to the request. The urgency threshold and notification language are set in the settings.
 
-## Google Таблица
+## Google Sheet
 
-Каждое обращение — строка в Google Таблице: номер, дата, канал, клиент, контакт, тема, срочность, настроение, заказ, краткое содержание, статус, дата первого ответа и ссылка на обращение. Строка добавляется при поступлении обращения и обновляется при смене статуса, темы, срочности и первом ответе.
+Every request is a row in a Google Sheet: number, date, channel, customer, contact, topic, urgency, sentiment, order, summary, status, first response date and a link to the request. The row is added when the request arrives and updated when the status, topic or urgency changes and on the first reply.
 
-1. В [Google Cloud Console](https://console.cloud.google.com) создайте проект и включите [Google Sheets API](https://console.cloud.google.com/apis/library/sheets.googleapis.com).
-2. [IAM → Сервисные аккаунты](https://console.cloud.google.com/iam-admin/serviceaccounts) → «Создать сервисный аккаунт» (роли не нужны) → «Ключи» → «Добавить ключ» → JSON.
-3. В `.env.local` (и в переменных окружения Vercel): `GOOGLE_SERVICE_ACCOUNT_EMAIL` — поле `client_email`, `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` — поле `private_key` целиком, в двойных кавычках, вместе с `\n`. Файл ключа в репозиторий не добавляйте.
-4. Создайте таблицу и откройте к ней доступ для email сервисного аккаунта с ролью «Редактор».
-5. В панели: «Настройки» → «Google Таблица» → вставьте ссылку → «Проверить» → «Сохранить». Уже существующие обращения выгружаются кнопкой «Выгрузить все обращения».
+1. In the [Google Cloud Console](https://console.cloud.google.com) create a project and enable the [Google Sheets API](https://console.cloud.google.com/apis/library/sheets.googleapis.com).
+2. [IAM → Service accounts](https://console.cloud.google.com/iam-admin/serviceaccounts) → "Create service account" (no roles needed) → "Keys" → "Add key" → JSON.
+3. In `.env.local` (and in the Vercel environment variables): `GOOGLE_SERVICE_ACCOUNT_EMAIL` — the `client_email` field, `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` — the whole `private_key` field, in double quotes, including the `\n`. Do not commit the key file.
+4. Create a spreadsheet and share it with the service account email as "Editor".
+5. In the panel: "Settings" → "Google Sheets" → paste the link → "Check" → "Save". Existing requests are exported with "Export all requests".
 
-Лист «Обращения» (или «Requests» для английской таблицы) и заголовки создаются автоматически. При смене языка таблицы заголовки переписываются сразу, а строки — при следующем изменении обращения. Если таблица недоступна, обращения продолжают обрабатываться, а на карточке обращения появляется причина ошибки и кнопка «Повторить».
+The "Requests" sheet (or «Обращения» for a Russian spreadsheet) and its headers are created automatically. When the spreadsheet language changes, the headers are rewritten at once and the rows on the next change of each request. If the spreadsheet is unavailable, requests keep being processed and the request page shows the reason and a "Retry" button.
 
-## Гостевой доступ
+## Guest access
 
-Гостевой режим показывает панель посетителю без отдельной учётной записи: на странице входа появляется кнопка «Войти как гость».
+Guest mode shows the panel to a visitor without a separate account: the sign-in page gets a "Sign in as guest" button.
 
-**Важно:** гость видит все обращения, а ежедневный сброс удаляет все обращения, клиентов и заказы. Включайте гостевой режим только в отдельной базе, где нет переписки с настоящими клиентами.
+**Important:** the guest sees all requests, and the daily reset deletes all requests, customers and orders. Enable guest mode only in a separate database that holds no conversations with real customers.
 
-**Что может гость:** просматривать входящие, карточки, клиентов и аналитику, менять статус, тему и срочность, редактировать и переписывать черновики (до 30 раз в сутки), «отправлять» ответы. Ответ гостя сохраняется в переписке с пометкой «Не отправлен» и клиенту не уходит.
+**The guest can:** browse the inbox, request pages, customers and analytics, change status, topic and urgency, edit and rewrite drafts (up to 30 times a day), and "send" replies. A guest reply is saved in the conversation marked "Not sent" and never reaches the customer.
 
-**Что недоступно гостю:** настройки магазина и Google Таблица, «Повторить анализ», смена email, пароля и сессий аккаунта.
+**Not available to the guest:** store settings and the Google Sheet, "Retry analysis", changing the account email, password and sessions.
 
-### Настройка
+### Setup
 
-1. Создайте аккаунт гостя и запишите его данные в `.env.local`:
+1. Create the guest account and write its credentials to `.env.local`:
 
 ```powershell
 npm run guest:create -- --write-env
 ```
 
-2. Перенесите `GUEST_EMAIL` и `GUEST_PASSWORD` в переменные окружения Vercel (пароль — как sensitive). Без них кнопка гостя не показывается.
-3. Заполните базу гостевым набором:
+2. Copy `GUEST_EMAIL` and `GUEST_PASSWORD` to the Vercel environment variables (the password as sensitive). Without them the guest button is hidden.
+3. Fill the database with the guest set:
 
 ```powershell
 npm run guest:reset -- --confirm
 ```
 
-### Гостевые данные
+### Guest data
 
-- `scripts/guest-messages.json` и `evals/messages.json` — тексты обращений (около 70 % на русском, 30 % на английском; сайт, почта и Telegram).
-- `npm run guest:prepare` один раз прогоняет их через AI-анализ (около 15 минут) и сохраняет результат в `src/lib/guest/data/inbound.json`. Номера заказов, трек-номера и даты в нём заменены метками. Повторяйте после изменения текстов или промптов; уже готовые обращения пропускаются, `--fresh` готовит всё заново.
-- Каждую ночь (`vercel.json`: `0 22 * * *` UTC, 01:00 по Москве) Vercel Cron вызывает `GET /api/cron/guest-reset` с заголовком `Authorization: Bearer ${CRON_SECRET}`. Без `GUEST_EMAIL` и `GUEST_PASSWORD` маршрут ничего не делает (404), поэтому в обычной базе магазина сброс не сработает. Сброс за одну транзакцию раскладывает переписки на последние 6 недель от текущей даты и создаёт 60–80 заказов за 60 дней. AI, почта, Telegram и Google Таблица при этом не используются; настройки и пользователи не меняются, нумерация обращений продолжается.
+- `scripts/guest-messages.json` and `evals/messages.json` — the request texts (about 70% Russian, 30% English; website, email and Telegram).
+- `npm run guest:prepare` runs them through the AI analysis once (about 15 minutes) and saves the result to `src/lib/guest/data/inbound.json`. Order numbers, tracking numbers and dates in it are replaced with placeholders. Re-run it after changing the texts or prompts; requests already prepared are skipped, `--fresh` prepares everything again.
+- Every night (`vercel.json`: `0 22 * * *` UTC, 01:00 Moscow time) Vercel Cron calls `GET /api/cron/guest-reset` with the header `Authorization: Bearer ${CRON_SECRET}`. Without `GUEST_EMAIL` and `GUEST_PASSWORD` the route does nothing (404), so a regular store database is never reset. The reset, in one transaction, spreads the conversations over the last 6 weeks from the current date and creates 60–80 orders over 60 days. No AI, email, Telegram or Google Sheet is involved; settings and users stay unchanged, and request numbering continues.
 
-## Деплой
+## Deployment
 
-Всё работает на бесплатных тарифах: Vercel Hobby, Neon, Gemini API, cron-job.org.
+Everything runs on free plans: Vercel Hobby, Neon, Gemini API, cron-job.org.
 
-### 1. База данных (Neon)
+### 1. Database (Neon)
 
-1. Создайте проект в [Neon](https://console.neon.tech) (размер compute — 0.25 CU, регион ближе к пользователям).
-2. Скопируйте pooled-строку подключения (Connect → Connection pooling) в `DATABASE_URL`.
-3. Подготовьте базу с локального компьютера, указав в `.env.local` рабочую строку подключения:
+1. Create a project in [Neon](https://console.neon.tech) (compute size 0.25 CU, region close to your users).
+2. Copy the pooled connection string (Connect → Connection pooling) into `DATABASE_URL`.
+3. Prepare the database from your computer with the production connection string in `.env.local`:
 
 ```powershell
 npm run db:migrate
@@ -231,27 +242,27 @@ npm run seed
 ```
 
 ```powershell
-npm run create-admin -- --email manager@your-store.com --password "надёжный-пароль" --name "Имя менеджера"
+npm run create-admin -- --email manager@your-store.com --password "strong-password" --name "Manager Name"
 ```
 
-### 2. Ключ Gemini
+### 2. Gemini key
 
-Получите ключ в [Google AI Studio](https://aistudio.google.com/apikey) и укажите его в `GOOGLE_GENERATIVE_AI_API_KEY`. Модель задаётся в `GEMINI_MODEL`.
+Get a key in [Google AI Studio](https://aistudio.google.com/apikey) and put it in `GOOGLE_GENERATIVE_AI_API_KEY`. The model is set in `GEMINI_MODEL`.
 
 ### 3. Vercel
 
-1. Импортируйте репозиторий в [Vercel](https://vercel.com/new) (фреймворк определится автоматически).
-2. В Settings → Environment Variables добавьте все переменные из [.env.example](.env.example). Адрес сайта (`https://ваш-проект.vercel.app` или свой домен) укажите в `NEXT_PUBLIC_SITE_URL` и `BETTER_AUTH_URL`. `BETTER_AUTH_SECRET`, `TELEGRAM_WEBHOOK_SECRET` и `CRON_SECRET` — случайные строки, например:
+1. Import the repository in [Vercel](https://vercel.com/new) (the framework is detected automatically).
+2. In Settings → Environment Variables add every variable from [.env.example](.env.example). Put the site address (`https://your-project.vercel.app` or your own domain) in `NEXT_PUBLIC_SITE_URL` and `BETTER_AUTH_URL`. `BETTER_AUTH_SECRET`, `TELEGRAM_WEBHOOK_SECRET` and `CRON_SECRET` are random strings, for example:
 
 ```powershell
 node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 ```
 
-3. Запустите деплой и проверьте, что открываются страница поддержки и вход в панель.
+3. Deploy and check that the support page and the panel sign-in open.
 
-### 4. После деплоя
+### 4. After deployment
 
-1. **Telegram:** укажите в `.env.local` адрес сайта в `NEXT_PUBLIC_SITE_URL` и выполните `npm run telegram:set-webhook`.
-2. **Почта:** создайте задание на cron-job.org (раздел «Расписание проверки почты» выше) на `https://ваш-сайт/api/cron/email`.
-3. **Google Таблица:** в панели «Настройки» → «Google Таблица» вставьте ссылку и нажмите «Проверить».
-4. **Проверка:** отправьте обращение с формы сайта, письмо на ящик поддержки и сообщение боту — все три появятся во «Входящих» с анализом AI в течение минуты (письма — после ближайшей проверки почты).
+1. **Telegram:** set the site address in `NEXT_PUBLIC_SITE_URL` in `.env.local` and run `npm run telegram:set-webhook`.
+2. **Email:** create a cron-job.org job (see "Mailbox check schedule" above) for `https://your-site/api/cron/email`.
+3. **Google Sheet:** in the panel go to "Settings" → "Google Sheets", paste the link and press "Check".
+4. **Check:** send a request from the website form, an email to the support mailbox and a message to the bot — all three appear in the Inbox with AI analysis within a minute (emails after the next mailbox check).
