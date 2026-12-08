@@ -9,6 +9,7 @@ import { Wordmark } from "@/components/wordmark";
 import { isLocale, PANEL_LOCALE_COOKIE, PANEL_LOCALE_PICKED_COOKIE } from "@/i18n/config";
 import { getSession } from "@/lib/auth";
 
+import { GuestSignIn } from "./guest-sign-in";
 import { LoginForm } from "./login-form";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -28,6 +29,8 @@ export default async function LoginPage({ searchParams }: PageProps<"/admin/logi
   const chosen =
     cookieStore.get(PANEL_LOCALE_PICKED_COOKIE)?.value === "1" ? cookieStore.get(PANEL_LOCALE_COOKIE)?.value : null;
   const tCommon = await getTranslations("common");
+  // The guest button appears only when the guest account is configured on the server.
+  const guestEnabled = Boolean(process.env.GUEST_EMAIL && process.env.GUEST_PASSWORD);
 
   return (
     <div className="relative isolate flex min-h-svh flex-col overflow-hidden">
@@ -47,6 +50,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/admin/logi
             <p className="mt-2 max-w-[17rem] text-sm text-balance text-muted-foreground">{t("description")}</p>
           </div>
           <LoginForm redirectTo={target} chosenLocale={isLocale(chosen) ? chosen : null} className="mt-6" />
+          {guestEnabled ? <GuestSignIn redirectTo={target} /> : null}
         </div>
       </main>
     </div>

@@ -15,6 +15,13 @@
       "when": 1795805913676,
       "tag": "0001_web_rate_limit",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796701363980,
+      "tag": "0002_guest_role",
+      "breakpoints": true
     }
   ]
 }

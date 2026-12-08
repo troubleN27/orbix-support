@@ -27,6 +27,7 @@ export function ReplyEditor({
 }) {
   const t = useTranslations("panel.thread.reply");
   const tErrors = useTranslations("panel.errors");
+  const tGuest = useTranslations("panel.guest");
   const [text, setText] = useState(draft);
   // The last AI text: sending it unchanged is recorded as "draft used as is".
   const [aiText, setAiText] = useState<string | null>(draft || null);
@@ -57,7 +58,7 @@ export function ReplyEditor({
       const result = await sendReply({ threadId, text, draftText: aiText });
       setBusy(null);
       if (result.ok) {
-        toast.success(t("sent"));
+        toast.success(result.data?.simulated ? tGuest("sent") : t("sent"));
         setText("");
         setAiText(null);
       } else {

@@ -7,6 +7,7 @@ import { useMemo, useState, useTransition } from "react";
 import { Controller, useForm, type Path } from "react-hook-form";
 import { toast } from "sonner";
 
+import { GuestGate, useIsGuest } from "@/components/panel/guest";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -35,6 +36,7 @@ export function SettingsForm({
   syncErrors: number;
 }) {
   const t = useTranslations("panel.settings");
+  const guest = useIsGuest();
   const tSheetErrors = useTranslations("panel.sheetErrors");
   const tErrors = useTranslations("panel.errors");
   const tLanguages = useTranslations("labels.language");
@@ -172,6 +174,8 @@ export function SettingsForm({
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex max-w-3xl flex-col gap-5 pb-24">
+      {/* In guest mode the settings are read-only. */}
+      <fieldset disabled={guest} className="contents">
       <Section title={t("sections.store")} hint={t("sections.storeHint")}>
         {text("storeName")}
         <div className="grid gap-4 sm:grid-cols-2">
@@ -223,24 +227,31 @@ export function SettingsForm({
           </p>
         ) : null}
         <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" size="sm" onClick={check} disabled={checking}>
-            <CheckCircle2 aria-hidden />
-            {checking ? t("checking") : t("check")}
-          </Button>
-          <Button type="button" variant="outline" size="sm" onClick={syncAll} disabled={syncing || isDirty}>
-            {syncing ? <RefreshCw aria-hidden className="animate-spin" /> : <Upload aria-hidden />}
-            {syncing ? t("syncingAll") : t("syncAll")}
-          </Button>
+          <GuestGate>
+            <Button type="button" variant="outline" size="sm" onClick={check} disabled={checking}>
+              <CheckCircle2 aria-hidden />
+              {checking ? t("checking") : t("check")}
+            </Button>
+          </GuestGate>
+          <GuestGate>
+            <Button type="button" variant="outline" size="sm" onClick={syncAll} disabled={syncing || isDirty}>
+              {syncing ? <RefreshCw aria-hidden className="animate-spin" /> : <Upload aria-hidden />}
+              {syncing ? t("syncingAll") : t("syncAll")}
+            </Button>
+          </GuestGate>
         </div>
       </Section>
 
       {/* Sticky save bar */}
       <div className="sticky bottom-0 -mx-4 flex items-center justify-end gap-3 border-t bg-background/80 px-4 py-3 backdrop-blur-md sm:-mx-8 sm:px-8">
         {isDirty ? <span className="text-sm text-muted-foreground">{t("unsaved")}</span> : null}
-        <Button type="submit" disabled={saving || !isDirty}>
-          {saving ? t("saving") : t("save")}
-        </Button>
+        <GuestGate>
+          <Button type="submit" disabled={saving || !isDirty}>
+            {saving ? t("saving") : t("save")}
+          </Button>
+        </GuestGate>
       </div>
+      </fieldset>
     </form>
   );
 }

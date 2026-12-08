@@ -91,6 +91,9 @@ export default async function ThreadPage({ params }: Props) {
                         <ChannelIcon channel={message.channel} />
                         <time dateTime={new Date(message.createdAt).toISOString()}>{dateTime(message.createdAt)}</time>
                         {message.isAutoAck ? <span className="rounded-md bg-highlight px-1.5 text-ice/90">{t("autoAck")}</span> : null}
+                        {message.simulated ? (
+                          <span className="rounded-md bg-amber-400/12 px-1.5 text-amber-300 ring-1 ring-amber-400/30 ring-inset">{t("simulated")}</span>
+                        ) : null}
                       </div>
                       {/* Plain text only: HTML from emails is never rendered. */}
                       <p className="text-sm break-words whitespace-pre-wrap">{message.body}</p>

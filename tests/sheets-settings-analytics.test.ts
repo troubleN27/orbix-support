@@ -24,7 +24,7 @@ import {
 import { createSettingsSchema, type SettingsFormValues } from "@/lib/validations/settings";
 
 const requireUser = vi.fn();
-vi.mock("@/lib/auth", () => ({ requireUser: () => requireUser() }));
+vi.mock("@/lib/auth", async () => (await import("./auth-mock")).authMock(() => requireUser()));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/server", () => ({ after: vi.fn() }));
 

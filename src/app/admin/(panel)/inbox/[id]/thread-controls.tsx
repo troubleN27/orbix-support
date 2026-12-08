@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { toast } from "sonner";
 
+import { GuestGate } from "@/components/panel/guest";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -93,16 +94,18 @@ export function RetryAnalysisButton({
   const report = useActionToast();
   const [pending, startTransition] = useTransition();
   return (
-    <Button
-      size="sm"
-      variant={variant}
-      className={className}
-      disabled={pending}
-      onClick={() => startTransition(async () => report(await retryAnalysis({ threadId })))}
-    >
-      <RefreshCw aria-hidden className={cn(pending && "animate-spin")} />
-      {pending ? t("retrying") : t("retry")}
-    </Button>
+    <GuestGate>
+      <Button
+        size="sm"
+        variant={variant}
+        className={className}
+        disabled={pending}
+        onClick={() => startTransition(async () => report(await retryAnalysis({ threadId })))}
+      >
+        <RefreshCw aria-hidden className={cn(pending && "animate-spin")} />
+        {pending ? t("retrying") : t("retry")}
+      </Button>
+    </GuestGate>
   );
 }
 
@@ -119,16 +122,19 @@ export function SheetSyncError({ threadId, code }: { threadId: string; code: str
         {t("title")}
       </p>
       <p className="mt-1">{t(known ? (code as "failed") : "failed")}</p>
-      <Button
-        size="sm"
-        variant="outline"
-        className="mt-2"
-        disabled={pending}
-        onClick={() => startTransition(async () => report(await retrySheetSync({ threadId }), t("synced")))}
-      >
-        <RefreshCw aria-hidden className={cn(pending && "animate-spin")} />
-        {pending ? t("retrying") : t("retry")}
-      </Button>
+      <div className="mt-2">
+        <GuestGate>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={pending}
+            onClick={() => startTransition(async () => report(await retrySheetSync({ threadId }), t("synced")))}
+          >
+            <RefreshCw aria-hidden className={cn(pending && "animate-spin")} />
+            {pending ? t("retrying") : t("retry")}
+          </Button>
+        </GuestGate>
+      </div>
     </section>
   );
 }

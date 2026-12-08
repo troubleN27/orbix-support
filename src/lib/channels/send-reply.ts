@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { and, asc, eq, isNotNull, sql } from "drizzle-orm";
 
 import { db } from "@/db";
@@ -43,6 +45,8 @@ export type SendToCustomerInput = {
   userId?: string | null;
   /** The AI draft shown to the manager, to record whether it was sent unchanged. */
   draftText?: string | null;
+  /** Guest mode: store the reply as if sent, but never deliver it to email or Telegram. */
+  simulate?: boolean;
 };
 
 /**
@@ -71,7 +75,9 @@ export async function sendToCustomer(input: SendToCustomerInput): Promise<{ mess
     emailReferences: string | null;
   } | null = null;
 
-  if (thread.channel === "telegram") {
+  if (input.simulate) {
+    externalId = `guest:${randomUUID()}`;
+  } else if (thread.channel === "telegram") {
     if (customer.telegramChatId == null) throw new Error("Customer has no Telegram chat");
     const ids = await sendTelegramMessage(customer.telegramChatId, text);
     externalId = `${customer.telegramChatId}:${ids[0]}`;
@@ -116,6 +122,7 @@ export async function sendToCustomer(input: SendToCustomerInput): Promise<{ mess
       ...emailFields,
       body: text,
       isAutoAck,
+      simulated: input.simulate ?? false,
       sentByUserId: input.userId ?? null,
       draftUsedAsIs: isAutoAck || input.draftText == null ? null : input.draftText.trim() === text,
       createdAt: now,

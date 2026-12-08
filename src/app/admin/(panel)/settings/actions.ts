@@ -7,7 +7,7 @@ import { z } from "zod";
 
 import { db } from "@/db";
 import { settings, threads } from "@/db/schema";
-import { requireUser } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import {
   extractSpreadsheetId,
   openSheetSession,
@@ -20,12 +20,12 @@ import {
 } from "@/lib/sheets";
 import { createSettingsSchema, type SettingsFormValues } from "@/lib/validations/settings";
 
-type Unauthorized = { ok: false; error: "unauthorized" | "invalid" };
+type Unauthorized = { ok: false; error: "unauthorized" | "invalid" | "guest_forbidden" };
 
 /** Saves store settings; they apply to the next drafts, acknowledgements and notifications. */
 export async function saveSettings(input: SettingsFormValues): Promise<{ ok: true } | Unauthorized> {
-  const user = await requireUser();
-  if (!user) return { ok: false, error: "unauthorized" };
+  const admin = await requireAdmin();
+  if (admin.error) return { ok: false, error: admin.error };
   const parsed = createSettingsSchema().safeParse(input);
   if (!parsed.success) return { ok: false, error: "invalid" };
   const values = parsed.data;
@@ -65,9 +65,9 @@ const testSchema = z.object({ spreadsheet: z.string().max(300), language: z.enum
 /** "Check" button: can the service account open and write the spreadsheet? */
 export async function testSheetsConnection(
   input: z.input<typeof testSchema>,
-): Promise<{ ok: true; title: string } | { ok: false; error: SheetErrorCode | "unauthorized" | "invalid" }> {
-  const user = await requireUser();
-  if (!user) return { ok: false, error: "unauthorized" };
+): Promise<{ ok: true; title: string } | { ok: false; error: SheetErrorCode | "unauthorized" | "invalid" | "guest_forbidden" }> {
+  const admin = await requireAdmin();
+  if (admin.error) return { ok: false, error: admin.error };
   const parsed = testSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "invalid" };
   const result = await testSpreadsheet(parsed.data.spreadsheet, parsed.data.language);
@@ -84,15 +84,21 @@ export async function syncPendingThreads(input: { afterNumber: number }): Promis
   | { ok: true; synced: number; failed: number; lastNumber: number; done: boolean; error?: SheetErrorCode }
   | Unauthorized
 > {
-  const user = await requireUser();
-  if (!user) return { ok: false, error: "unauthorized" };
+  const admin = await requireAdmin();
+  if (admin.error) return { ok: false, error: admin.error };
   const afterNumber = z.number().int().min(0).safeParse(input.afterNumber);
   if (!afterNumber.success) return { ok: false, error: "invalid" };
 
   const batch = await db
     .select({ id: threads.id, number: threads.number })
     .from(threads)
-    .where(and(gt(threads.number, afterNumber.data), or(isNull(threads.sheetRow), isNotNull(threads.sheetSyncError))))
+    .where(
+      and(
+        gt(threads.number, afterNumber.data),
+        eq(threads.isGuestSeed, false),
+        or(isNull(threads.sheetRow), isNotNull(threads.sheetSyncError)),
+      ),
+    )
     .orderBy(asc(threads.number))
     .limit(BATCH_SIZE);
 

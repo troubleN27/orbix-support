@@ -23,6 +23,7 @@ export async function getThread(threadId: string) {
       channel: messages.channel,
       body: messages.body,
       isAutoAck: messages.isAutoAck,
+      simulated: messages.simulated,
       createdAt: messages.createdAt,
     })
     .from(messages)

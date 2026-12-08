@@ -36,6 +36,17 @@
       "passwordLength": "Password must be 8 to 128 characters",
       "invalidCredentials": "Incorrect email or password",
       "unknown": "Couldn't sign in. Check your connection and try again"
+    },
+    "guest": {
+      "or": "or",
+      "button": "Sign in as guest",
+      "hint": "Look inside the panel: replies are saved but never sent.",
+      "pending": "Signing in…",
+      "errors": {
+        "unavailable": "Guest sign-in is not available right now.",
+        "rate_limited": "Too many guest sign-ins. Try again in an hour.",
+        "failed": "Could not sign in as guest. Please try again."
+      }
     }
   },
   "panel": {
@@ -153,7 +164,8 @@
         "warmer": "Warmer",
         "rewriting": "AI is rewriting…",
         "confirmEmpty": "Enter the reply text"
-      }
+      },
+      "simulated": "Not sent"
     },
     "customers": {
       "search": "Search by name, email or Telegram",
@@ -182,7 +194,9 @@
       "send_failed": "Couldn't send the reply. Check the channel connection and try again.",
       "undeliverable": "This address can't receive email.",
       "ai_failed": "AI is unavailable right now. Try again in a minute.",
-      "sheets_failed": "Couldn't update Google Sheets. Check the spreadsheet settings."
+      "sheets_failed": "Couldn't update Google Sheets. Check the spreadsheet settings.",
+      "guest_forbidden": "Not available in guest mode.",
+      "guest_limit": "The guest mode limit for draft rewrites is used up for today. Try again tomorrow."
     },
     "sheetErrors": {
       "title": "Couldn't update Google Sheets",
@@ -297,6 +311,11 @@
       "emptyComplaints": "No complaints in the period.",
       "hours": "{value} h",
       "minutes": "{value} min"
+    },
+    "guest": {
+      "banner": "Guest mode: replies are saved but not sent; data is refreshed daily",
+      "unavailable": "Not available in guest mode",
+      "sent": "Reply saved but not sent (guest mode)"
     }
   },
   "pages": {

@@ -284,6 +284,11 @@ async function loadSheetsSettings(): Promise<SheetsSettings> {
   };
 }
 
+async function isGuestSeedThread(threadId: string): Promise<boolean> {
+  const [row] = await db.select({ isGuestSeed: threads.isGuestSeed }).from(threads).where(eq(threads.id, threadId)).limit(1);
+  return row?.isGuestSeed ?? false;
+}
+
 async function loadRowData(threadId: string): Promise<SheetRowData | null> {
   const [row] = await db
     .select({ thread: threads, customer: customers })
@@ -333,6 +338,9 @@ export async function syncThread(
 ): Promise<SyncResult> {
   const config = await loadSheetsSettings();
   if (!config.enabled || !config.spreadsheetId) return { status: "skipped" };
+
+  // Guest-panel data never goes to the store's spreadsheet.
+  if (await isGuestSeedThread(threadId)) return { status: "skipped" };
 
   const attempt = async () => {
     const data = await loadRowData(threadId);

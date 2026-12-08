@@ -14,6 +14,7 @@
     "db:studio": "drizzle-kit studio",
     "seed": "tsx scripts/seed.ts",
     "create-admin": "tsx scripts/create-admin.ts",
+    "guest:create": "tsx scripts/create-guest.ts",
     "eval": "tsx scripts/eval-analysis.ts",
     "telegram:set-webhook": "tsx scripts/telegram-set-webhook.ts",
     "simulate": "tsx scripts/simulate-inbound.ts"

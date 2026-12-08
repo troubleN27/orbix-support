@@ -2,7 +2,7 @@ import { hasLocale } from "next-intl";
 import { getRequestConfig } from "next-intl/server";
 import { cookies, headers } from "next/headers";
 
-import { getSession } from "@/lib/auth";
+import { getSession, isGuest } from "@/lib/auth";
 
 import { PANEL_LOCALE_COOKIE, resolvePanelLocale, STORE_TIME_ZONE } from "./config";
 import { routing } from "./routing";
@@ -30,7 +30,8 @@ async function getPanelLocale() {
     headers(),
   ]);
   return resolvePanelLocale({
-    userLocale: session?.user.locale,
+    // The guest account is shared: each guest's language comes from their own cookie.
+    userLocale: isGuest(session?.user) ? null : session?.user.locale,
     cookieLocale: cookieStore.get(PANEL_LOCALE_COOKIE)?.value,
     acceptLanguage: headerList.get("accept-language"),
   });

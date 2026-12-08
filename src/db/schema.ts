@@ -114,6 +114,8 @@ export const threads = pgTable(
       .defaultNow(),
     sheetRow: integer("sheet_row"),
     sheetSyncError: text("sheet_sync_error"),
+    // Generated for the guest panel (guest access, stage 2): never synced to Google Sheets.
+    isGuestSeed: boolean("is_guest_seed").notNull().default(false),
     createdAt: createdAt(),
   },
   (t) => [
@@ -150,6 +152,8 @@ export const messages = pgTable(
     emailReferences: text("email_references"),
     body: text("body").notNull(),
     isAutoAck: boolean("is_auto_ack").notNull().default(false),
+    // Saved by a guest "send": stored like a reply but never delivered to the customer.
+    simulated: boolean("simulated").notNull().default(false),
     sentByUserId: text("sent_by_user_id"),
     draftUsedAsIs: boolean("draft_used_as_is"),
     createdAt: createdAt(),
@@ -263,10 +267,15 @@ export const user = pgTable(
     emailVerified: boolean("email_verified").notNull().default(false),
     image: text("image"),
     locale: text("locale", { enum: ["ru", "en"] }).notNull().default("ru"),
+    // "guest" is the shared guest account of the panel with restricted actions.
+    role: text("role", { enum: ["admin", "guest"] }).notNull().default("admin"),
     createdAt: createdAt(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [check("user_locale_check", sql`${t.locale} in ('ru','en')`)],
+  (t) => [
+    check("user_locale_check", sql`${t.locale} in ('ru','en')`),
+    check("user_role_check", sql`${t.role} in ('admin','guest')`),
+  ],
 );
 
 export const session = pgTable(

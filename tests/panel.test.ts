@@ -14,7 +14,7 @@ import { testOrder, testSettings } from "./fixtures";
 
 // Server Actions: the session check runs before anything else.
 const requireUser = vi.fn();
-vi.mock("@/lib/auth", () => ({ requireUser: () => requireUser() }));
+vi.mock("@/lib/auth", async () => (await import("./auth-mock")).authMock(() => requireUser()));
 const sendToCustomer = vi.fn();
 vi.mock("@/lib/channels/send-reply", () => ({ sendToCustomer: (...args: unknown[]) => sendToCustomer(...args) }));
 const generateDraft = vi.fn();
@@ -150,8 +150,17 @@ describe("server actions", () => {
     requireUser.mockResolvedValue({ id: "u1" });
     sendToCustomer.mockResolvedValue({ messageId: "m1" });
     const actions = await import("@/app/admin/(panel)/inbox/actions");
-    expect(await actions.sendReply({ threadId: THREAD, text: "Ответ", draftText: "Ответ" })).toEqual({ ok: true });
-    expect(sendToCustomer).toHaveBeenCalledWith({ threadId: THREAD, text: "Ответ", userId: "u1", draftText: "Ответ" });
+    expect(await actions.sendReply({ threadId: THREAD, text: "Ответ", draftText: "Ответ" })).toEqual({
+      ok: true,
+      data: { simulated: false },
+    });
+    expect(sendToCustomer).toHaveBeenCalledWith({
+      threadId: THREAD,
+      text: "Ответ",
+      userId: "u1",
+      draftText: "Ответ",
+      simulate: false,
+    });
   });
 
   it("report send and AI failures without throwing", async () => {
